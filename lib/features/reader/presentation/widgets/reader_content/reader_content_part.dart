@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
@@ -327,6 +328,16 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
   final Map<String, String> _liveAliases = {};
   DateTime? _lastUserPointerAt;
 
+  /// When the person last moved the list: a drag, or a fling still running
+  /// from one. A touch that moved nothing (a tap) leaves it.
+  DateTime? _lastUserScrollAt;
+  DateTime? _pointerDownAt;
+
+  /// Pages fetched forward toward the live verse, per source, since it was
+  /// last loaded: counted across live positions, as the room may move on
+  /// before a page arrives and each move starts the search again.
+  final Map<int, int> _liveWalkPages = {};
+
   /// The person scrolled with a verse's sheet open: once the scroll
   /// settles, the sheet moves to the verse at the top.
   bool _followTopVerse = false;
@@ -443,6 +454,7 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
     final byApp =
         !_isUserScrolling &&
         (_isProgrammaticScroll || _pendingAppJumps > 0 || !_recentUserGesture);
+    if (!byApp && delta != 0) _lastUserScrollAt = clock.now();
     // Any scroll by the person leaves the live recitation.
     if (!byApp && delta != 0 && _isLiveRecitation) _pauseLiveFollow();
     if (!byApp && delta != 0) _followTopVerse = true;
@@ -660,10 +672,11 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
         titleSectionId = opens ? opening.id : _textSectionId;
         (title, titleLanguage) =
             opens
-                ? _textRowTitle(view, _outlineTitle(view, opening), (
-                  textTitle,
-                  textLanguage,
-                ))
+                ? _textRowTitle(
+                  view,
+                  _outlineTitle(view, opening),
+                  (textTitle, textLanguage),
+                )
                 : (textTitle, textLanguage);
       } else {
         final heading = items.isEmpty ? null : items.first.section;
@@ -671,10 +684,11 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
         titleSectionId = titled ? heading.id : _textSectionId;
         (title, titleLanguage) =
             titled
-                ? _textRowTitle(view, _headingText(view, heading), (
-                  textTitle,
-                  textLanguage,
-                ))
+                ? _textRowTitle(
+                  view,
+                  _headingText(view, heading),
+                  (textTitle, textLanguage),
+                )
                 : (textTitle, textLanguage);
       }
       final startUnloaded = !_isCollapsed && view.state.hasPreviousPage;
@@ -1008,9 +1022,9 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
       if (view.translationTitles[s.id] case final translated?) translated,
     ];
     final above = names(previous);
-    return names(
-      section,
-    ).any((name) => above.any((other) => readerSameTitle(name, other)));
+    return names(section).any(
+      (name) => above.any((other) => readerSameTitle(name, other)),
+    );
   }
 
   /// A section of the whole table of contents as the navigator lists it.
@@ -1570,8 +1584,9 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
   /// its first page above the section the sheet jumped to, a title or
   /// heading arriving. While following live, the live verse is the entry
   /// kept. Left alone while the person or a scroll of the app's is moving
-  /// the list. A single text keeps its place over an earlier page itself
-  /// ([_adjustScrollAfterPreviousLoad]).
+  /// the list. A single text keeps it so only over an earlier page
+  /// landing with the list at rest; under a finger or a fling it puts its
+  /// place back itself ([_adjustScrollAfterPreviousLoad]).
   ///
   /// The list is drawn afresh at the entry in this same frame, so the rows
   /// never show pushed along. Until the new list has laid out, its item
@@ -1581,7 +1596,7 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
     final releasing = _releasingHeld;
     _releasingHeld = false;
     if (_startAtSwappedLiveVerse(before, after)) return;
-    if (!_isCollapsed ||
+    if ((!_isCollapsed && _positionBeforePreviousLoad == null) ||
         before == null ||
         _isProgrammaticScroll ||
         _isUserScrolling ||
@@ -1606,14 +1621,14 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
       if (liveEntry != null) {
         top = positions.where((p) => p.index == liveEntry).firstOrNull;
       }
+      final visible =
+          positions.where((p) => p.itemTrailingEdge > 0).toList()
+            ..sort((a, b) => a.index.compareTo(b.index));
       if (top == null) {
         // The first row on screen that moved. A text's title and a heading
         // stay put when pages land under them, so they are passed over; a
         // verse that stayed has the rows land below it, which moves
         // nothing on screen above it.
-        final visible =
-            positions.where((p) => p.itemTrailingEdge > 0).toList()
-              ..sort((a, b) => a.index.compareTo(b.index));
         for (final position in visible) {
           if (position.index >= before.entries.length) break;
           if (movedTopEntry(
@@ -1629,18 +1644,37 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
           if (before.entries[position.index].item?.isSegment ?? false) break;
         }
       }
-      if (top == null) return;
-      final found = movedTopEntry(
-        before.entries,
-        after.entries,
-        top.index,
-        _entryKey,
-      );
-      if (found == null) return;
+      // With no row on screen moved in the list, rows already there below
+      // the top one may still have been replaced (a text's next page landing
+      // above the text after it). The list holds its place by a row further
+      // down, and the rows in between changed height, so the page would
+      // shift: it is drawn afresh with the top row where it is.
+      final stay = top ?? visible.firstOrNull;
+      if (stay == null) return;
+      var found =
+          top == null
+              ? null
+              : movedTopEntry(
+                before.entries,
+                after.entries,
+                stay.index,
+                _entryKey,
+              );
+      if (found == null) {
+        if (!rowsReplacedAfter(
+          before.entries,
+          after.entries,
+          stay.index,
+          _entryKey,
+        )) {
+          return;
+        }
+        found = stay.index;
+      }
       moved = found;
       kept = (
-        key: _entryKey(before.entries[top.index]),
-        alignment: top.itemLeadingEdge,
+        key: _entryKey(before.entries[stay.index]),
+        alignment: stay.itemLeadingEdge,
         index: moved,
       );
     } else {
@@ -1655,6 +1689,9 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
       kept = (key: key, alignment: kept.alignment, index: moved);
     }
     _keptTop = kept;
+    // The place noted before an earlier page loaded is kept already, a
+    // frame sooner than putting it back would.
+    _positionBeforePreviousLoad = null;
     final jump = ++_keptTopJumps;
     _restartListAt((index: moved, alignment: kept.alignment));
     // Laid out by the end of this frame; from the next the positions are
@@ -1863,6 +1900,7 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
     // and bringing the verse up above it, are the app's own.
     _isUserScrolling = false;
     _lastUserPointerAt = null;
+    _lastUserScrollAt = null;
     // Opening a verse's resources leaves the live recitation.
     if (_isLiveRecitation) _pauseLiveFollow();
     final params = widget.sources[index];
@@ -2020,7 +2058,11 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
     if (followRequested) {
       // Tapping Live is not a scroll: the moves that take the page back to
       // the room are the app's, even right after the person scrolled away.
-      if (!_isUserScrolling) _lastUserPointerAt = null;
+      if (!_isUserScrolling) {
+        _lastUserPointerAt = null;
+        _lastUserScrollAt = null;
+      }
+      _liveWalkPages.clear();
       // Rejoining goes to the live verse itself, not to the heading of a
       // section the room moved to meanwhile.
       _lastLiveVerse = null;
@@ -2229,6 +2271,18 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
     return number != null && number < heldFrom;
   }
 
+  /// Whether the pages fetched for [position] go on the page once they
+  /// arrive: not once following ended, nor once the room moved on from it
+  /// to a verse already loaded (followed there meanwhile), which they would
+  /// take away.
+  bool _keepLiveWindow(RecitationLivePosition position) {
+    if (!_stillFollowingLive()) return false;
+    final latest = ref.read(recitationLiveProvider(_liveEventId!)).position;
+    return latest == null ||
+        latest.segmentId == position.segmentId ||
+        _locateLive(latest) == null;
+  }
+
   /// Whether the reader still follows the live room (not paused or off).
   bool _stillFollowingLive() {
     final eventId = _liveEventId;
@@ -2258,7 +2312,10 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
       if (!mounted || local == null) return null;
       if (_liveHold) _startTranslationAt(0, local);
       _logOpen('fetching the text at the live verse');
-      final jumpedTo = await notifier.jumpToSegment(local);
+      final jumpedTo = await notifier.jumpToSegment(
+        local,
+        keep: () => _keepLiveWindow(position),
+      );
       if (!mounted || jumpedTo == null) return null;
       _rememberLiveAlias(position.segmentId, jumpedTo);
       return (0, jumpedTo);
@@ -2337,6 +2394,7 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
       final local = await notifier.jumpToSegment(
         position.segmentId,
         sourceTextId: position.textId,
+        keep: () => _keepLiveWindow(position),
       );
       if (!mounted || !wanted()) return null;
       if (local == null) continue;
@@ -2445,13 +2503,40 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
       if (atVerse || before) {
         if (_liveHold) _startTranslationAt(index, local);
         _logOpen('fetching source $index at the live verse');
-        final jumped = await notifier.jumpToSegment(local);
+        final jumped = await notifier.jumpToSegment(
+          local,
+          keep: () => _keepLiveWindow(position),
+        );
         if (!mounted || jumped == null || !wanted()) return null;
         // The window replaced is not the one those rows were held from.
         _heldFrom.remove(index);
       } else {
-        final arrived = await _loadForwardTo(index, local, wanted: wanted);
-        if (!mounted || !arrived) return null;
+        // Reading on into the next page walks forward to it, keeping the
+        // verses between. A verse further on (the room skipped ahead) would
+        // keep the page on the old verse for a fetch per page: past one
+        // page, the pages around it replace the window instead.
+        final arrived = await _loadForwardTo(
+          index,
+          local,
+          wanted: wanted,
+          pages: 1 - (_liveWalkPages[index] ?? 0),
+          onPage: () => _liveWalkPages.update(
+            index,
+            (n) => n + 1,
+            ifAbsent: () => 1,
+          ),
+        );
+        if (!mounted || !wanted()) return null;
+        if (!arrived) {
+          if (_liveHold) _startTranslationAt(index, local);
+          _logOpen('fetching source $index at the live verse');
+          final jumped = await notifier.jumpToSegment(
+            local,
+            keep: () => _keepLiveWindow(position),
+          );
+          if (!mounted || jumped == null || !wanted()) return null;
+          _heldFrom.remove(index);
+        }
       }
       state = ref.read(readerNotifierProvider(params));
     }
@@ -2459,6 +2544,7 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
     if (content == null) return null;
     final found = _localSegmentIdFor(content, local);
     if (found == null) return null;
+    _liveWalkPages.remove(index);
     _rememberLiveAlias(position.segmentId, found);
     return (index, found);
   }
@@ -2469,13 +2555,17 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
   /// between. False when the verse never arrives: the source ran out, a
   /// fetch failed, or a page brought nothing new. [wanted] is asked before
   /// each page; once it says no, loading stops there.
+  /// With [pages], it fetches no more than that many; [onPage] hears each.
   Future<bool> _loadForwardTo(
     int index,
     String segmentId, {
     bool Function()? wanted,
+    int? pages,
+    VoidCallback? onPage,
   }) async {
     final params = widget.sources[index];
     final notifier = ref.read(readerNotifierProvider(params).notifier);
+    var fetched = 0;
     while (mounted && (wanted?.call() ?? true)) {
       final state = ref.read(readerNotifierProvider(params));
       if (state.isLoadingNext) {
@@ -2505,6 +2595,9 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
                 skipped: _skippedSegmentIds[index] ?? const {},
               );
       if (active.isNotEmpty && from == null) return false;
+      if (pages != null && fetched >= pages) return false;
+      fetched++;
+      onPage?.call();
 
       final before = content.segmentIndexMap.length;
       _nextTriggered.add(index);
@@ -2545,6 +2638,7 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
     bool settling = false,
     bool instant = false,
     bool heading = false,
+    bool drawn = false,
   }) {
     // Nothing is drawn yet: the texts before the live one stay out, once
     // the verse is known to be on the page. A verse outside the task's
@@ -2604,6 +2698,33 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
       return true;
     }
     if (!_itemScrollController.isAttached) return true;
+    if (!drawn &&
+        _entryIndexForSegment(_drawnEntries(), segmentId, source: source) !=
+            index) {
+      // The rows are newer than the list on screen (the page with the verse
+      // came in this frame): a scroll now would run along a list that ends
+      // before the verse and stop short of it. It goes once they are drawn.
+      final generation = _liveGeneration;
+      setState(() {});
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted ||
+            generation != _liveGeneration ||
+            _lastLiveVerse != (source, segmentId) ||
+            !_isFollowingLive) {
+          return;
+        }
+        _scrollToLiveSegment(
+          source,
+          segmentId,
+          round,
+          settling: settling,
+          instant: instant,
+          heading: heading || jump,
+          drawn: true,
+        );
+      });
+      return true;
+    }
 
     final LiveScrollTarget? target;
     // A verse not laid out yet is placed by its top; once the scroll lands
@@ -2698,7 +2819,13 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
       return true;
     }
 
-    _liveScrollingTo = (target.index, target.alignment);
+    // The room sent again the verse the running scroll heads for (a
+    // repeated position): starting it over would only slow it down.
+    final headedTo = (target.index, target.alignment);
+    if (!settling && _isProgrammaticScroll && _liveScrollingTo == headedTo) {
+      return true;
+    }
+    _liveScrollingTo = headedTo;
     final scroll = ++_liveScroll;
     _isProgrammaticScroll = true;
     // A jump far down the page runs past its duration, so this waits for
@@ -2787,6 +2914,41 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
       settling: true,
       instant: true,
     );
+  }
+
+  /// A touch that did not scroll the page (a tap on a verse) leaves the
+  /// person following, but stops the app's scroll to the live verse where
+  /// it was: once the finger is up, the page goes on to the verse. A touch
+  /// that scrolled has left the recitation, and this does nothing.
+  void _resumeLiveAfterTouch() {
+    final last = _lastLiveVerse;
+    if (last == null ||
+        _revealing ||
+        _liveHold ||
+        _liveAfterSectionJump ||
+        _isProgrammaticScroll ||
+        _isUserScrolling ||
+        !_isFollowingLive) {
+      return;
+    }
+    final index = _entryIndexForSegment(
+      _drawnEntries(),
+      last.$2,
+      source: last.$1,
+    );
+    if (index == null) return;
+    final position =
+        _itemPositionsListener.itemPositions.value
+            .where((p) => p.index == index)
+            .firstOrNull;
+    if (position != null &&
+        liveVerseInView(
+          top: position.itemLeadingEdge,
+          bottom: position.itemTrailingEdge,
+        )) {
+      return;
+    }
+    _scrollToLiveSegment(last.$1, last.$2, _lastLiveRound, settling: true);
   }
 
   /// The list's first frame, drawn at the live verse by its top, has laid
@@ -2924,12 +3086,14 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
     }
   }
 
-  /// True while a finger is down or a fling from one is still running.
+  /// True while a finger is down or a scroll of the person's is still
+  /// running. Not after a tap: it moved nothing, and the page may be moved
+  /// at once (rows landing above, a verse put back).
   bool get _recentUserGesture {
     if (_isUserScrolling) return true;
-    final at = _lastUserPointerAt;
+    final at = _lastUserScrollAt;
     return at != null &&
-        DateTime.now().difference(at) < const Duration(seconds: 2);
+        clock.now().difference(at) < const Duration(seconds: 2);
   }
 
   // ─── Build ───────────────────────────────────────────────────────────────
@@ -3585,15 +3749,28 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
           child: Listener(
             onPointerDown: (_) {
               _isUserScrolling = true;
-              _lastUserPointerAt = DateTime.now();
+              _lastUserPointerAt = _pointerDownAt = clock.now();
               // A new place to keep from here on.
               _readPlace = null;
             },
-            onPointerMove: (_) => _lastUserPointerAt = DateTime.now(),
+            onPointerMove: (_) => _lastUserPointerAt = clock.now(),
             onPointerUp: (_) {
-              _lastUserPointerAt = DateTime.now();
-              Future.delayed(const Duration(milliseconds: 300), () {
+              final up = _lastUserPointerAt = clock.now();
+              final down = _pointerDownAt;
+              final scrolled = _lastUserScrollAt;
+              // A touch that moved nothing (a tap) sets off no fling: the
+              // page is the app's again at once, for rows landing above.
+              if (down != null &&
+                  (scrolled == null || scrolled.isBefore(down))) {
                 _isUserScrolling = false;
+              }
+              Future.delayed(const Duration(milliseconds: 300), () {
+                if (!mounted) return;
+                // A finger down again since keeps the page the person's.
+                if (_pointerDownAt?.isAfter(up) ?? false) return;
+                _isUserScrolling = false;
+                // Not if another touch came since.
+                if (_lastUserPointerAt == up) _resumeLiveAfterTouch();
               });
             },
             onPointerCancel: (_) {
@@ -3964,7 +4141,8 @@ class _ReaderContentPartState extends ConsumerState<ReaderContentPart> {
                             ? textTitle.language
                             : secondarySlot.languageCode,
                     // Like the original's: a nested heading after lines.
-                    showDivider: i == 0 && headings[i].depth > 0 && !firstVerse,
+                    showDivider:
+                        i == 0 && headings[i].depth > 0 && !firstVerse,
                     place: places[i],
                     numeralLanguage: _numeralLanguage(view),
                     overlineTrailing: _liveRoundFor(

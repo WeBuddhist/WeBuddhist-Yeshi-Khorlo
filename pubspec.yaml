@@ -34,6 +34,10 @@ dependencies:
 
   airbridge_flutter_sdk: ^4.12.0 # 4.12+ supports Swift Package Manager
 
+  # The time now, faked in widget tests along with their frames (the live
+  # reader's recent-touch window); already a Flutter dependency.
+  clock: ^1.1.1
+
   # Audio
   just_audio: ^0.9.36
   # Configures the iOS audio session the timer holds open while a session

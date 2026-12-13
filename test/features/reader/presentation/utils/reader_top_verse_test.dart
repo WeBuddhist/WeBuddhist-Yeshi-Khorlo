@@ -40,10 +40,11 @@ void main() {
 
     test('headings and other sources are passed over', () {
       expect(
-        readerTopVerseEntry(
-          [_at(2, 0.0, 0.1), _at(3, 0.1, 0.4), _at(4, 0.4, 0.8)],
-          (index) => index != 2,
-        ),
+        readerTopVerseEntry([
+          _at(2, 0.0, 0.1),
+          _at(3, 0.1, 0.4),
+          _at(4, 0.4, 0.8),
+        ], (index) => index != 2),
         3,
       );
     });
@@ -75,6 +76,39 @@ void main() {
     test('an entry no longer in the list is not followed', () {
       expect(movedTopEntry(['a', 'b'], ['x', 'y'], 1, key), isNull);
       expect(movedTopEntry(['a'], ['a'], 3, key), isNull);
+    });
+  });
+
+  group('rowsReplacedAfter', () {
+    String key(String entry) => entry;
+
+    test('rows put in below the entry, above rows already there', () {
+      // A1 A2 E1 E2 → A1 A2 A3 A4 E1 E2: a text's page above the next text.
+      expect(
+        rowsReplacedAfter(
+          ['a1', 'a2', 'e1', 'e2'],
+          ['a1', 'a2', 'a3', 'a4', 'e1', 'e2'],
+          0,
+          key,
+        ),
+        isTrue,
+      );
+    });
+
+    test('rows only added at the end replace nothing', () {
+      expect(
+        rowsReplacedAfter(['a', 'b'], ['a', 'b', 'c', 'd'], 0, key),
+        isFalse,
+      );
+    });
+
+    test('rows taken out below the entry', () {
+      expect(rowsReplacedAfter(['a', 'b', 'c'], ['a', 'c'], 0, key), isTrue);
+    });
+
+    test('not when the entry itself moved, or is out of range', () {
+      expect(rowsReplacedAfter(['a', 'b'], ['x', 'a', 'b'], 0, key), isFalse);
+      expect(rowsReplacedAfter(['a'], ['a', 'b'], 3, key), isFalse);
     });
   });
 }

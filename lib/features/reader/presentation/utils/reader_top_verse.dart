@@ -47,3 +47,23 @@ int? movedTopEntry<E>(
   final moved = after.indexWhere((entry) => keyOf(entry) == key);
   return moved < 0 ? null : moved;
 }
+
+/// True when [index]'s entry is where it was and an entry after it that was
+/// there before is another one now, or gone: rows were put in, or taken out,
+/// below [index] and above rows already there. Rows only added at the end
+/// replace nothing.
+bool rowsReplacedAfter<E>(
+  List<E> before,
+  List<E> after,
+  int index,
+  Object? Function(E entry) keyOf,
+) {
+  if (index < 0 || index >= before.length || index >= after.length) {
+    return false;
+  }
+  if (keyOf(before[index]) != keyOf(after[index])) return false;
+  for (var i = index + 1; i < before.length; i++) {
+    if (i >= after.length || keyOf(before[i]) != keyOf(after[i])) return true;
+  }
+  return false;
+}
