@@ -172,6 +172,9 @@ void main() {
         await tab('Practice');
         await waitFor(tester, planCard, timeout: 20, reason: 'plan cards');
         if (planCard.evaluate().length <= card) break;
+        // Later cards sit off screen in the horizontal list.
+        await tester.ensureVisible(planCard.at(card));
+        await wait(tester, 1);
         await tapIt(tester, planCard.at(card), settle: 3);
         await tapIt(tester, planRow, settle: 3);
         await waitFor(tester, dayCarousel, timeout: 20, reason: 'plan days');
@@ -189,11 +192,14 @@ void main() {
         var found = false;
         if (goodDay != null && goodDay! >= 0) {
           found = await tapDay(goodDay!);
-        } else {
+        }
+        // The remembered day may not answer (slow load, days shifted): fall
+        // back to looking for a day with tasks again.
+        if (!found) {
           found = await hasTasks(6);
           if (found) goodDay = -1;
         }
-        for (var d = 0; !found && goodDay == null && d < 3; d++) {
+        for (var d = 0; !found && d < 3; d++) {
           found = await tapDay(d);
           if (found) goodDay = d;
         }
