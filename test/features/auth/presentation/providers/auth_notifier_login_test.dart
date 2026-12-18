@@ -8,6 +8,7 @@ import 'package:flutter_pecha/core/network/connectivity_service.dart';
 import 'package:flutter_pecha/core/storage/storage_keys.dart';
 import 'package:flutter_pecha/core/utils/local_storage_service.dart';
 import 'package:flutter_pecha/features/auth/domain/entities/auth_credentials.dart';
+import 'package:flutter_pecha/features/auth/domain/entities/guest_sign_in.dart';
 import 'package:flutter_pecha/features/auth/domain/entities/phone_code_start.dart';
 import 'package:flutter_pecha/features/auth/domain/entities/user.dart';
 import 'package:flutter_pecha/features/auth/domain/failures/login_failure.dart';
@@ -157,6 +158,14 @@ class _Repository implements AuthRepository {
     resetEmails.add(email);
     return passwordReset;
   }
+
+  Either<Failure, GuestSignIn> guestSignIn = const Left(
+    UnknownFailure('not set'),
+  );
+
+  @override
+  Future<Either<Failure, GuestSignIn>> loginAsGuest({String? name}) async =>
+      guestSignIn;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -633,6 +642,56 @@ void main() {
       );
     },
   );
+
+  group('guest account analytics', () {
+    List<TrackedEvent> guestEvents() => [
+      for (final e in analytics.events)
+        if (e.name == AnalyticsEvents.authGuestStarted) e,
+    ];
+
+    test('a new guest account reports a new user', () async {
+      repository.guestSignIn = Right(
+        GuestSignIn(credentials: _credentials('guest-1'), isNew: true),
+      );
+      final notifier = await start();
+
+      final failure = await notifier.startGuestAccount(
+        source: AuthSource.loginDrawer,
+      );
+
+      expect(failure, isNull);
+      expect(guestEvents().single.properties, {
+        AnalyticsProperties.source: 'login_drawer',
+        AnalyticsProperties.isNewUser: true,
+      });
+    });
+
+    test('a guest brought back by the device key is not new', () async {
+      repository.guestSignIn = Right(
+        GuestSignIn(credentials: _credentials('guest-1'), isNew: false),
+      );
+      final notifier = await start();
+
+      await notifier.startGuestAccount(source: AuthSource.onboarding);
+
+      expect(
+        guestEvents().single.properties[AnalyticsProperties.isNewUser],
+        isFalse,
+      );
+    });
+
+    test('a failed guest sign-in sends no guest event', () async {
+      repository.guestSignIn = const Left(UnknownFailure('server down'));
+      final notifier = await start();
+
+      final failure = await notifier.startGuestAccount(
+        source: AuthSource.loginDrawer,
+      );
+
+      expect(failure, isNotNull);
+      expect(guestEvents(), isEmpty);
+    });
+  });
 
   group('email sign-in analytics', () {
     /// The events this flow sent, in order, without the launch's own.

@@ -464,7 +464,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
     if (!_isAuthEpochCurrent(epoch)) return null;
     final guest = result.getOrElse((_) => throw StateError('unreachable'));
-    _authAnalytics.guestStarted(source: source);
+    _authAnalytics.guestStarted(source: source, isNewUser: guest.isNew);
     ref.read(cacheInterceptorProvider).clearUserScoped();
     await _applyGuestAccountState(
       guest.credentials.accessToken,

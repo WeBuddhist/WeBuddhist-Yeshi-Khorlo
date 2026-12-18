@@ -191,6 +191,16 @@ void main() {
     expect(service.events.single.properties, {'source': 'onboarding'});
   });
 
+  test('a guest account says whether it was just made', () {
+    analytics.guestStarted(source: AuthSource.loginDrawer, isNewUser: true);
+    analytics.guestStarted(source: AuthSource.onboarding, isNewUser: false);
+
+    expect(service.events.map((e) => e.properties), [
+      {'source': 'login_drawer', 'is_new_user': true},
+      {'source': 'onboarding', 'is_new_user': false},
+    ]);
+  });
+
   test('login prompt events carry the feature that asked for login', () {
     analytics.loginPromptShown(feature: 'home-group-event');
     analytics.loginPromptDismissed(

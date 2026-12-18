@@ -319,9 +319,14 @@ class AuthAnalytics {
       LoginFailureCode.fromMessage(failureMessage);
 
   /// Guest mode was persisted.
-  void guestStarted({required AuthSource source}) {
+  ///
+  /// [isNewUser] is set for a guest with a backend account: true when this
+  /// sign-in made the account, false when the device's key brought back one
+  /// made before. A guest without an account leaves it out.
+  void guestStarted({required AuthSource source, bool? isNewUser}) {
     _analytics.trackInBackground(AnalyticsEvents.authGuestStarted, {
       AnalyticsProperties.source: source.key,
+      if (isNewUser != null) AnalyticsProperties.isNewUser: isNewUser,
     });
   }
 
