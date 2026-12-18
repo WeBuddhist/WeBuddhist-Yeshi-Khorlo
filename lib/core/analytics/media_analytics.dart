@@ -57,6 +57,28 @@ class AudioRecording {
   final AudioRecordingPick pick;
 }
 
+/// The recording one player's `audio_played` names, read when its summary
+/// is sent. One per player: a player replaced by another recording keeps
+/// its own, though its summary is sent a frame later.
+class AudioRecordingSlot {
+  AudioRecordingSlot(this.value);
+
+  AudioRecording? value;
+
+  /// The listener chose the recording already playing: it keeps playing,
+  /// and now counts as picked.
+  void markPicked() {
+    final current = value;
+    if (current == null) return;
+    value = AudioRecording(
+      id: current.id,
+      title: current.title,
+      count: current.count,
+      pick: AudioRecordingPick.picked,
+    );
+  }
+}
+
 /// Where a video was opened, carried as `surface`.
 enum VideoSurface {
   planShort,

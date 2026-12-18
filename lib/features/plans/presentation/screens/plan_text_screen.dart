@@ -62,6 +62,9 @@ class _PlanTextScreenState extends ConsumerState<PlanTextScreen> {
   /// What [_audioController] plays. Null when the task has no audio.
   PlanAudioChoice? _audioChoice;
 
+  /// What [_audioController]'s `audio_played` says about the recording.
+  AudioRecordingSlot? _recording;
+
   /// True while Audio versions is up, over this screen.
   bool _audioVersionsOpen = false;
 
@@ -104,6 +107,7 @@ class _PlanTextScreenState extends ConsumerState<PlanTextScreen> {
     final ctx = widget.navigationContext;
     // Read now: the summary arrives from dispose, where `ref` is gone.
     final media = ref.read(mediaAnalyticsProvider);
+    final recording = _recording = AudioRecordingSlot(choice.recording);
     return PlanSegmentAudioController(
       url: choice.url,
       startMs: choice.startMs,
@@ -119,7 +123,7 @@ class _PlanTextScreenState extends ConsumerState<PlanTextScreen> {
             planId: ctx.planId,
             dayNumber: ctx.dayNumber,
             eventId: _eventId,
-            recording: choice.recording,
+            recording: recording.value,
           ),
     );
   }
@@ -145,7 +149,11 @@ class _PlanTextScreenState extends ConsumerState<PlanTextScreen> {
     }
     if (!mounted || picked == null || _isNavigating) return;
     PlanAudioChoiceStore.remember(ctx.planId, picked.title);
-    if (picked.id == current.id) return;
+    if (picked.id == current.id) {
+      // Keeps playing; only how it was chosen changes.
+      _recording?.markPicked();
+      return;
+    }
     final choice = PlanAudioChoice.resolve(ctx, item, picked: picked);
     if (choice == null) return;
     final previous = _audioController;

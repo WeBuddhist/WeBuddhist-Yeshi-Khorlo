@@ -667,6 +667,9 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
   /// What the plan task's audio plays. Null off a plan or without audio.
   PlanAudioChoice? _planAudioChoice;
 
+  /// What the plan player's `audio_played` says about the recording.
+  AudioRecordingSlot? _planRecording;
+
   /// True while Audio versions is up, over this screen.
   bool _audioVersionsOpen = false;
 
@@ -676,6 +679,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
   ) {
     // Read now: the summary arrives from dispose, where `ref` is gone.
     final media = ref.read(mediaAnalyticsProvider);
+    final recording = _planRecording = AudioRecordingSlot(choice.recording);
     return PlanSegmentAudioController(
       url: choice.url,
       startMs: choice.startMs,
@@ -692,7 +696,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
             dayNumber: ctx.dayNumber,
             textId: widget.textId,
             eventId: ctx.isFromEvent ? ctx.eventId : null,
-            recording: choice.recording,
+            recording: recording.value,
           ),
     );
   }
@@ -715,7 +719,11 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     );
     if (!mounted || picked == null || _isAdvancing) return;
     PlanAudioChoiceStore.remember(ctx.planId, picked.title);
-    if (picked.id == current.id) return;
+    if (picked.id == current.id) {
+      // Keeps playing; only how it was chosen changes.
+      _planRecording?.markPicked();
+      return;
+    }
     final choice = PlanAudioChoice.resolve(ctx, item, picked: picked);
     if (choice == null) return;
     final previous = _audioController;
