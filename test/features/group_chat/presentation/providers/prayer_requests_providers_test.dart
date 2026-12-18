@@ -23,6 +23,7 @@ import 'package:flutter_pecha/features/group_chat/domain/repositories/group_chat
 import 'package:flutter_pecha/features/group_chat/presentation/providers/group_chat_providers.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/providers/pending_prayer_sends.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/providers/prayer_requests_providers.dart';
+import 'package:flutter_pecha/features/group_chat/presentation/utils/chat_analytics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
@@ -1435,9 +1436,31 @@ void main() {
           'event_id',
           'room_id',
           'message_id',
+          'input',
         });
+        expect(properties['input'], 'text');
         expect(properties.values, isNot(contains('Private words')));
         expect(properties.values, isNot(contains('health')));
+      });
+
+      test('a request written with the mic says so', () async {
+        repository = _FakeGroupChatRepository(history: const []);
+        container = buildContainer(analytics: analytics);
+
+        final notifier = _keepAlive(container);
+        await _settle();
+        await notifier.send(
+          'Spoken words',
+          intention: 'health',
+          input: PrayerInput.voice,
+        );
+
+        expect(
+          tracked(AnalyticsEvents.prayerRequestCreated)
+              .single
+              .properties['input'],
+          'voice',
+        );
       });
 
       test('only marking a request accomplished counts', () async {

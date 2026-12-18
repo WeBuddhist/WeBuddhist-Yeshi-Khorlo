@@ -191,11 +191,13 @@ void main() {
         scope: group,
         roomId: 'room-1',
         messageId: 'm1',
+        input: PrayerInput.text,
       );
       analytics.prayerRequestCreated(
         scope: event,
         roomId: 'room-2',
         messageId: 'm2',
+        input: PrayerInput.voice,
       );
 
       expect(service.eventNames, [
@@ -207,12 +209,14 @@ void main() {
         'event_id': null,
         'room_id': 'room-1',
         'message_id': 'm1',
+        'input': 'text',
       });
       expect(service.events.last.properties, {
         'group_id': null,
         'event_id': 'e1',
         'room_id': 'room-2',
         'message_id': 'm2',
+        'input': 'voice',
       });
     });
 

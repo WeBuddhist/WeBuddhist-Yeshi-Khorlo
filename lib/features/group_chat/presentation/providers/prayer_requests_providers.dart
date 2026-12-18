@@ -1022,10 +1022,12 @@ class PrayerRequestsNotifier extends StateNotifier<PrayerRequestsState> {
   }
 
   /// Posts a prayer request. The created row is inserted directly; the
-  /// signal-driven refetch dedupes against it by id.
+  /// signal-driven refetch dedupes against it by id. [input] says whether the
+  /// mic wrote any of [body], for analytics.
   Future<Either<Failure, ChatMessageDTO>> send(
     String body, {
     required String intention,
+    PrayerInput input = PrayerInput.text,
   }) async {
     final result =
         scope.isEvent
@@ -1047,6 +1049,7 @@ class PrayerRequestsNotifier extends StateNotifier<PrayerRequestsState> {
         scope: scope,
         roomId: message.roomId,
         messageId: message.id,
+        input: input,
       ),
     );
     if (!mounted) return result;

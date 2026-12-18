@@ -21,6 +21,10 @@ enum ChatOpenSource {
 /// What a confirmed reaction toggle did on the server.
 enum ChatReactionAction { added, removed, swapped }
 
+/// How a prayer request was written, carried as `input`: [voice] when the
+/// mic added any of its text (spoken, perhaps edited after), else [text].
+enum PrayerInput { text, voice }
+
 /// Names the toggle from the same flags that chose its request, so the label
 /// always describes the call that was actually sent: a DELETE is a removal,
 /// a POST that replaces another emoji is a swap, any other POST is an add.
@@ -156,11 +160,13 @@ class GroupChatAnalytics {
     required PrayerRoomScope scope,
     required String roomId,
     required String messageId,
+    required PrayerInput input,
   }) {
     _track(AnalyticsEvents.prayerRequestCreated, {
       ..._scopeProperties(scope),
       AnalyticsProperties.roomId: roomId,
       AnalyticsProperties.messageId: messageId,
+      AnalyticsProperties.input: input.name,
     });
   }
 

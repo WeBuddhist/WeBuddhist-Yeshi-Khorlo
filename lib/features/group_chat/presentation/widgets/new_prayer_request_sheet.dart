@@ -16,6 +16,7 @@ import 'package:flutter_pecha/features/group_chat/domain/prayer_room_scope.dart'
 import 'package:flutter_pecha/features/group_chat/presentation/chat_send_error.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/providers/prayer_requests_providers.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/providers/speech_to_text_providers.dart';
+import 'package:flutter_pecha/features/group_chat/presentation/utils/chat_analytics.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/utils/prayer_intention_l10n.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/utils/prayer_intention_tint.dart';
 import 'package:flutter_pecha/features/group_chat/presentation/utils/prayer_request_length.dart';
@@ -119,6 +120,11 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
   /// tap that just moves the cursor.
   String _lastBody = '';
 
+  /// True once the mic added text to the request, for analytics. Cleared
+  /// when the text is emptied, so a request typed over a cleared dictation
+  /// counts as typed.
+  bool _usedVoice = false;
+
   /// Re-reads the microphone permission when the app comes back, such as
   /// from Settings.
   AppLifecycleListener? _lifecycle;
@@ -179,6 +185,7 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
     final text = _bodyController.text;
     final edited = text != _lastBody;
     _lastBody = text;
+    if (text.trim().isEmpty) _usedVoice = false;
     setState(() {
       if (edited) _voiceNotice = null;
     });
@@ -242,6 +249,8 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
       text: combined,
       selection: TextSelection.collapsed(offset: combined.length),
     );
+    // After the text is set: its listener clears this for empty text only.
+    _usedVoice = true;
   }
 
   void _cancelVoice() => unawaited(_voice?.cancel());
@@ -326,7 +335,11 @@ class _NewPrayerRequestSheetState extends ConsumerState<NewPrayerRequestSheet> {
         final notifier = ref.read(prayerRequestsProvider(scope!).notifier);
         result =
             editing == null
-                ? await notifier.send(body, intention: intention.slug)
+                ? await notifier.send(
+                  body,
+                  intention: intention.slug,
+                  input: _usedVoice ? PrayerInput.voice : PrayerInput.text,
+                )
                 : await notifier.edit(
                   editing.id,
                   body: body,
