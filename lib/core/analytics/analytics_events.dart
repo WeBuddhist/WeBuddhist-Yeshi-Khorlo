@@ -457,6 +457,11 @@ abstract final class AnalyticsProperties {
   static const String position = 'position';
   static const String hasMedia = 'has_media';
 
+  /// On the chat message-sent events: `image` or `video`, and how many
+  /// files the message carries.
+  static const String mediaType = 'media_type';
+  static const String mediaCount = 'media_count';
+
   /// PostHog's per-event group map, e.g. `{sangha: <group id>}`.
   static const String groups = r'$groups';
 

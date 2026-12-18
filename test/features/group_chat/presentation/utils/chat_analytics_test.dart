@@ -26,6 +26,26 @@ void main() {
       'room_id': 'r1',
       'message_id': 'm1',
       'is_reply': false,
+      'has_media': false,
+    });
+  });
+
+  test('a direct message with a video says so', () {
+    analytics.directMessageSent(
+      roomId: 'r1',
+      messageId: 'm1',
+      isReply: true,
+      mediaType: 'VIDEO',
+      mediaCount: 1,
+    );
+
+    expect(service.events.single.properties, {
+      'room_id': 'r1',
+      'message_id': 'm1',
+      'is_reply': true,
+      'has_media': true,
+      'media_type': 'video',
+      'media_count': 1,
     });
   });
 
@@ -81,7 +101,42 @@ void main() {
         'room_id': 'room-1',
         'message_id': 'm1',
         'is_reply': false,
+        'has_media': false,
       });
+    });
+
+    test('photos send their type and count', () {
+      analytics.messageSent(
+        groupId: 'group-1',
+        roomId: 'room-1',
+        messageId: 'm3',
+        mediaType: 'IMAGE',
+        mediaCount: 4,
+      );
+
+      expect(service.events.single.properties, {
+        'group_id': 'group-1',
+        'room_id': 'room-1',
+        'message_id': 'm3',
+        'is_reply': false,
+        'has_media': true,
+        'media_type': 'image',
+        'media_count': 4,
+      });
+    });
+
+    test('a media type with no files is still a text message', () {
+      analytics.messageSent(
+        groupId: 'group-1',
+        roomId: 'room-1',
+        messageId: 'm4',
+        mediaType: 'IMAGE',
+      );
+
+      final properties = service.events.single.properties;
+      expect(properties['has_media'], isFalse);
+      expect(properties.containsKey('media_type'), isFalse);
+      expect(properties.containsKey('media_count'), isFalse);
     });
 
     test('a reply fires group_message_sent and group_message_replied', () {

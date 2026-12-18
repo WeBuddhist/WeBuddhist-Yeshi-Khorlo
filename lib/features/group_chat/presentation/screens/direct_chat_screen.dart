@@ -317,6 +317,8 @@ class _DirectChatScreenState extends ConsumerState<DirectChatScreen> {
         return;
       }
 
+      // Counted now: the ids are cleared once the message is sent.
+      final mediaCount = pendingMediaIds.length;
       final result = await _notifier.send(
         caption,
         parentMessageId: parent?.id,
@@ -333,6 +335,8 @@ class _DirectChatScreenState extends ConsumerState<DirectChatScreen> {
               roomId: widget.roomId,
               messageId: message.id,
               isReply: parent != null,
+              mediaType: mediaType,
+              mediaCount: mediaCount,
             );
       }
       if (!mounted) return;

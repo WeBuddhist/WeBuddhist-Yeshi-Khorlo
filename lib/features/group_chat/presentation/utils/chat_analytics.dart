@@ -93,11 +93,16 @@ class GroupChatAnalytics {
 
   /// A message was accepted by the server. A reply is still a sent message,
   /// so it fires `group_message_sent` too, and `group_message_replied` on top.
+  ///
+  /// [mediaType] is the API's `IMAGE` or `VIDEO` and [mediaCount] how many
+  /// files went with the message; a text message leaves both out.
   void messageSent({
     required String groupId,
     required String roomId,
     required String messageId,
     String? parentMessageId,
+    String? mediaType,
+    int mediaCount = 0,
   }) {
     final isReply = parentMessageId != null && parentMessageId.isNotEmpty;
     _track(AnalyticsEvents.groupMessageSent, {
@@ -105,6 +110,7 @@ class GroupChatAnalytics {
       AnalyticsProperties.roomId: roomId,
       AnalyticsProperties.messageId: messageId,
       AnalyticsProperties.isReply: isReply,
+      ..._mediaProperties(mediaType, mediaCount),
     });
     if (!isReply) return;
     _track(AnalyticsEvents.groupMessageReplied, {
@@ -236,17 +242,33 @@ class GroupChatAnalytics {
     });
   }
 
-  /// The server accepted a message in a one-to-one chat.
+  /// The server accepted a message in a one-to-one chat. Media as for
+  /// [messageSent].
   void directMessageSent({
     required String roomId,
     required String messageId,
     required bool isReply,
+    String? mediaType,
+    int mediaCount = 0,
   }) {
     _track(AnalyticsEvents.directMessageSent, {
       AnalyticsProperties.roomId: roomId,
       AnalyticsProperties.messageId: messageId,
       AnalyticsProperties.isReply: isReply,
+      ..._mediaProperties(mediaType, mediaCount),
     });
+  }
+
+  /// `has_media` always; `media_type` (`image` / `video`) and `media_count`
+  /// only when the message carries files.
+  static Map<String, Object> _mediaProperties(String? mediaType, int count) {
+    if (count <= 0) return {AnalyticsProperties.hasMedia: false};
+    return {
+      AnalyticsProperties.hasMedia: true,
+      AnalyticsProperties.mediaType:
+          mediaType?.toUpperCase() == 'VIDEO' ? 'video' : 'image',
+      AnalyticsProperties.mediaCount: count,
+    };
   }
 
   /// The chat list (inbox) opened. [hasUnread] is what the list last

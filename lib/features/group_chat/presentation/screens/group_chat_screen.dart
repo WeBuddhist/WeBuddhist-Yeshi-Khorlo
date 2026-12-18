@@ -552,6 +552,7 @@ class _GroupChatScreenState extends ConsumerState<GroupChatScreen>
       }
 
       final analytics = _providers.read(groupChatAnalyticsProvider);
+      final mediaCount = pendingMediaIds.length;
       final result = await repository.sendGroupMessage(
         widget.groupId,
         body: caption,
@@ -565,6 +566,8 @@ class _GroupChatScreenState extends ConsumerState<GroupChatScreen>
           roomId: message.roomId,
           messageId: message.id,
           parentMessageId: parent?.id,
+          mediaType: mediaType,
+          mediaCount: mediaCount,
         );
       });
       // Sent media belongs to the message whether or not this screen is
