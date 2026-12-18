@@ -595,6 +595,12 @@ class BirthdayNotifier extends StateNotifier<BirthdayState> {
   /// Account writes run one at a time, so they reach it in the order made.
   Future<void> _writes = Future.value();
 
+  /// The birthday the account holds, for analytics. [known] is false until
+  /// the account has answered on this device (read or accepted a save):
+  /// before that a missing birthday may only be one not read yet.
+  ({DateTime? date, bool known}) get accountBirthday =>
+      (date: _confirmed, known: _confirmedByAccount);
+
   String get _key => '${StorageKeys.calendarBirthday}_$userId';
 
   Future<void> _load() async {

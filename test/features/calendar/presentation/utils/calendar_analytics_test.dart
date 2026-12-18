@@ -59,6 +59,12 @@ void main() {
     expect(service.events[2].properties, isEmpty);
   });
 
+  test('a birthday saved before the account answered has no flags', () {
+    analytics.birthdaySaved();
+
+    expect(service.events.single.properties, isEmpty);
+  });
+
   test('space calendars send the group and how many are chosen', () {
     analytics.spaceAdded(groupId: 'g1', calendarCount: 2);
     analytics.spaceRemoved(groupId: 'g1', calendarCount: 1);

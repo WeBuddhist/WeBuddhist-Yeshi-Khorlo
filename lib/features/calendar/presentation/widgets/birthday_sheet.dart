@@ -53,15 +53,22 @@ class BirthdaySheet extends StatefulWidget {
     );
     switch (result) {
       case BirthdaySaved(:final date):
+        // Read as the sheet closes, not as it opened: the account may have
+        // answered meanwhile. Unknown until it has, on a new phone.
+        final before = notifier.accountBirthday;
         final saved = await notifier.save(date);
         if (!saved) {
           showCalendarToast(messenger, l10n.something_went_wrong);
           return;
         }
-        analytics.birthdaySaved(
-          firstTime: previous == null,
-          changed: !_sameDay(previous, date),
-        );
+        if (before.known) {
+          analytics.birthdaySaved(
+            firstTime: before.date == null,
+            changed: !_sameDay(before.date, date),
+          );
+        } else {
+          analytics.birthdaySaved();
+        }
       case BirthdayRemoved():
         if (!await notifier.save(null)) {
           showCalendarToast(messenger, l10n.something_went_wrong);

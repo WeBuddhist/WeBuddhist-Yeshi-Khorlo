@@ -45,11 +45,12 @@ class CalendarAnalytics {
 
   /// A birthday the account accepted. [firstTime]: none was saved before.
   /// [changed]: the date differs from the one saved before (Done on an
-  /// unchanged date still saves).
-  void birthdaySaved({required bool firstTime, required bool changed}) {
+  /// unchanged date still saves). Both are null, and left out, when the
+  /// account's birthday wasn't known yet on this device.
+  void birthdaySaved({bool? firstTime, bool? changed}) {
     _analytics.trackInBackground(AnalyticsEvents.calendarBirthdaySaved, {
-      AnalyticsProperties.firstTime: firstTime,
-      AnalyticsProperties.changed: changed,
+      if (firstTime != null) AnalyticsProperties.firstTime: firstTime,
+      if (changed != null) AnalyticsProperties.changed: changed,
     });
   }
 

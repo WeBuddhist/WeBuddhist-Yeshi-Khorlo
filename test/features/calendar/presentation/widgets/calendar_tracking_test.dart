@@ -190,6 +190,8 @@ void main() {
     }
 
     testWidgets('a first birthday is new and changed', (tester) async {
+      // The account answered: it has no birthday.
+      container.read(birthdayProvider.notifier).adoptRemote(null);
       await openSheet(tester);
       await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
@@ -205,6 +207,34 @@ void main() {
           .read(birthdayProvider.notifier)
           .save(DateTime(2000, 1, 1));
       await openSheet(tester);
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+
+      expect(calendarEvents().single.properties, {
+        AnalyticsProperties.firstTime: false,
+        AnalyticsProperties.changed: false,
+      });
+    });
+
+    testWidgets('before the account answers, new and changed are left out', (
+      tester,
+    ) async {
+      // A new phone: the account's birthday hasn't been read yet.
+      await openSheet(tester);
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+
+      final event = calendarEvents().single;
+      expect(event.name, AnalyticsEvents.calendarBirthdaySaved);
+      expect(event.properties, isEmpty);
+    });
+
+    testWidgets('an account birthday read while the sheet is open counts', (
+      tester,
+    ) async {
+      await openSheet(tester);
+      // The account answers with the same day the wheels start on.
+      container.read(birthdayProvider.notifier).adoptRemote('2000-01-01');
       await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
 
