@@ -860,6 +860,15 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     };
     final collectionId = ctx?.collectionId;
     final books = ref.read(myRecitationCollectionsRepositoryProvider);
+    // Counted now: the summary is sent when the player is disposed, often
+    // from this screen's dispose, where `context` can't be read, or after a
+    // swipe to another chant with its own recordings.
+    final recording = AudioRecording(
+      id: track.id,
+      title: track.title,
+      count: _chantTracks.length,
+      pick: pick,
+    );
     _audioController = chantRecordingAudioController(
       repository,
       track,
@@ -879,12 +888,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
         textId: widget.textId,
         collectionId: ctx?.collectionId,
         eventId: (ctx?.isFromEvent ?? false) ? ctx?.eventId : null,
-        recording: AudioRecording(
-          id: track.id,
-          title: track.title,
-          count: _chantTracks.length,
-          pick: pick,
-        ),
+        recording: recording,
       ),
     );
     if (previous != null) {

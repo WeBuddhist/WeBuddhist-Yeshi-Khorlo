@@ -155,6 +155,24 @@ void main() {
     });
   });
 
+  group('Choose calendars, quick taps', () {
+    testWidgets('two taps in one frame add the space once', (tester) async {
+      container.read(calendarSelectionProvider.notifier).adoptRemote(null);
+      await pump(tester, const ChooseCalendarSheet());
+      final row = find.text('Dharma friends');
+      await tester.scrollUntilVisible(row, 200);
+
+      // No rebuild between them: the second tap runs this build's closure.
+      await tester.tap(row);
+      await tester.tap(row);
+      await tester.pump();
+
+      expect(calendarEvents().map((e) => e.name), [
+        AnalyticsEvents.calendarSpaceAdded,
+      ]);
+    });
+  });
+
   group('Birthday', () {
     Future<void> openSheet(WidgetTester tester) async {
       await pump(
