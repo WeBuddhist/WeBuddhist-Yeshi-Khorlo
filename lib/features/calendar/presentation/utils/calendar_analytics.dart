@@ -6,7 +6,7 @@ import 'package:flutter_pecha/features/calendar/domain/models/personal_calendar_
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Product analytics for the calendar. Personal events send how they repeat,
-/// never their titles.
+/// never their titles; the birthday events never send the date.
 class CalendarAnalytics {
   const CalendarAnalytics(this._analytics);
 
@@ -41,6 +41,42 @@ class CalendarAnalytics {
 
   void personalEventDeleted() {
     _analytics.trackInBackground(AnalyticsEvents.personalEventDeleted, {});
+  }
+
+  /// A birthday the account accepted. [firstTime]: none was saved before.
+  /// [changed]: the date differs from the one saved before (Done on an
+  /// unchanged date still saves).
+  void birthdaySaved({required bool firstTime, required bool changed}) {
+    _analytics.trackInBackground(AnalyticsEvents.calendarBirthdaySaved, {
+      AnalyticsProperties.firstTime: firstTime,
+      AnalyticsProperties.changed: changed,
+    });
+  }
+
+  /// "Remove birthday", once the account accepted it.
+  void birthdayRemoved() {
+    _analytics.trackInBackground(AnalyticsEvents.calendarBirthdayRemoved, {});
+  }
+
+  /// Undo on "Birthday removed" put it back.
+  void birthdayRestored() {
+    _analytics.trackInBackground(AnalyticsEvents.calendarBirthdayRestored, {});
+  }
+
+  /// A space's calendar was added in "Choose calendars". [calendarCount] is
+  /// how many calendars and spaces are chosen after it.
+  void spaceAdded({required String groupId, required int calendarCount}) {
+    _analytics.trackInBackground(AnalyticsEvents.calendarSpaceAdded, {
+      AnalyticsProperties.groupId: groupId,
+      AnalyticsProperties.calendarCount: calendarCount,
+    });
+  }
+
+  void spaceRemoved({required String groupId, required int calendarCount}) {
+    _analytics.trackInBackground(AnalyticsEvents.calendarSpaceRemoved, {
+      AnalyticsProperties.groupId: groupId,
+      AnalyticsProperties.calendarCount: calendarCount,
+    });
   }
 
   /// `none`, `weekly`, `monthly_lunar`, ...

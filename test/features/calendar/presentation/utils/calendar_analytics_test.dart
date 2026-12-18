@@ -43,4 +43,37 @@ void main() {
     expect(service.events[1].properties, {'repeats': 'none'});
     expect(service.events[2].properties, isEmpty);
   });
+
+  test('birthday events never carry the date', () {
+    analytics.birthdaySaved(firstTime: true, changed: true);
+    analytics.birthdayRemoved();
+    analytics.birthdayRestored();
+
+    expect(service.eventNames, [
+      AnalyticsEvents.calendarBirthdaySaved,
+      AnalyticsEvents.calendarBirthdayRemoved,
+      AnalyticsEvents.calendarBirthdayRestored,
+    ]);
+    expect(service.events[0].properties, {'first_time': true, 'changed': true});
+    expect(service.events[1].properties, isEmpty);
+    expect(service.events[2].properties, isEmpty);
+  });
+
+  test('space calendars send the group and how many are chosen', () {
+    analytics.spaceAdded(groupId: 'g1', calendarCount: 2);
+    analytics.spaceRemoved(groupId: 'g1', calendarCount: 1);
+
+    expect(service.eventNames, [
+      AnalyticsEvents.calendarSpaceAdded,
+      AnalyticsEvents.calendarSpaceRemoved,
+    ]);
+    expect(service.events[0].properties, {
+      'group_id': 'g1',
+      'calendar_count': 2,
+    });
+    expect(service.events[1].properties, {
+      'group_id': 'g1',
+      'calendar_count': 1,
+    });
+  });
 }

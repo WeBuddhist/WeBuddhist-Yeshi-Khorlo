@@ -5,6 +5,7 @@ import 'package:flutter_pecha/core/theme/app_colors.dart';
 import 'package:flutter_pecha/features/auth/presentation/providers/state_providers.dart';
 import 'package:flutter_pecha/features/auth/presentation/widgets/login_drawer.dart';
 import 'package:flutter_pecha/features/calendar/presentation/providers/calendar_type_providers.dart';
+import 'package:flutter_pecha/features/calendar/presentation/utils/calendar_analytics.dart';
 import 'package:flutter_pecha/features/calendar/presentation/widgets/calendar_toast.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_event_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -40,6 +41,9 @@ class BirthdaySheet extends StatefulWidget {
       return;
     }
     final notifier = ref.read(birthdayProvider.notifier);
+    // Read now: the screen behind the sheet may be gone by the time a save
+    // or Undo answers.
+    final analytics = ref.read(calendarAnalyticsProvider);
     final previous = ref.read(birthdayProvider).date;
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
@@ -50,12 +54,20 @@ class BirthdaySheet extends StatefulWidget {
     switch (result) {
       case BirthdaySaved(:final date):
         final saved = await notifier.save(date);
-        if (!saved) showCalendarToast(messenger, l10n.something_went_wrong);
+        if (!saved) {
+          showCalendarToast(messenger, l10n.something_went_wrong);
+          return;
+        }
+        analytics.birthdaySaved(
+          firstTime: previous == null,
+          changed: !_sameDay(previous, date),
+        );
       case BirthdayRemoved():
         if (!await notifier.save(null)) {
           showCalendarToast(messenger, l10n.something_went_wrong);
           return;
         }
+        analytics.birthdayRemoved();
         showCalendarToast(
           messenger,
           l10n.calendar_birthday_removed,
@@ -63,13 +75,18 @@ class BirthdaySheet extends StatefulWidget {
           onAction: () async {
             if (!await notifier.save(previous)) {
               showCalendarToast(messenger, l10n.something_went_wrong);
+              return;
             }
+            analytics.birthdayRestored();
           },
         );
       case null:
         break;
     }
   }
+
+  static bool _sameDay(DateTime? a, DateTime b) =>
+      a != null && a.year == b.year && a.month == b.month && a.day == b.day;
 
   @override
   State<BirthdaySheet> createState() => _BirthdaySheetState();

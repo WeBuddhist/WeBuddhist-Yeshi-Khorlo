@@ -88,10 +88,21 @@ class _ChooseCalendarSheetState extends ConsumerState<ChooseCalendarSheet> {
 
     void toggleSpace(CalendarSpace space) {
       if (!signedIn()) return;
-      if (selection.hasSpace(space.id)) {
+      final wasAdded = selection.hasSpace(space.id);
+      if (wasAdded) {
         notifier.removeSpace(space.id);
       } else {
         notifier.addSpace(space);
+      }
+      // The selection changes before the first await; the notifier skips
+      // a change it refuses (the last calendar), which sends nothing.
+      final after = ref.read(calendarSelectionProvider);
+      if (after.hasSpace(space.id) == wasAdded) return;
+      final analytics = ref.read(calendarAnalyticsProvider);
+      if (wasAdded) {
+        analytics.spaceRemoved(groupId: space.id, calendarCount: after.count);
+      } else {
+        analytics.spaceAdded(groupId: space.id, calendarCount: after.count);
       }
     }
 
