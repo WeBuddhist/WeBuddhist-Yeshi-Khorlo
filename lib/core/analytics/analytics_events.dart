@@ -424,6 +424,13 @@ abstract final class AnalyticsProperties {
   static const String followedGroupCount = 'followed_group_count';
   static const String isLive = 'is_live';
   static const String collectionId = 'collection_id';
+
+  /// The recording that played when there are several (Tibetan, Ladakhi, a
+  /// chant book's own recordings), on `audio_played`.
+  static const String recordingId = 'recording_id';
+  static const String recordingTitle = 'recording_title';
+  static const String recordingCount = 'recording_count';
+  static const String recordingPick = 'recording_pick';
   static const String completedCount = 'completed_count';
   static const String accumulatorId = 'accumulator_id';
   static const String postId = 'post_id';

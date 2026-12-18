@@ -279,6 +279,11 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
   /// first recording of the chant on screen.
   ChantAudioTrack? _selectedCollectionTrack;
 
+  /// The recording last chosen in Audio versions, for analytics: the play
+  /// button also sets [_selectedCollectionTrack], so that alone can't tell a
+  /// pick from the first recording.
+  String? _pickedCollectionTrackId;
+
   bool get _hasCollectionAudioChoices => _chantTracks.isNotEmpty;
 
   bool get _hasAudio =>
@@ -687,6 +692,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
             dayNumber: ctx.dayNumber,
             textId: widget.textId,
             eventId: ctx.isFromEvent ? ctx.eventId : null,
+            recording: choice.recording,
           ),
     );
   }
@@ -833,7 +839,12 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
   /// and the play button can start the same recording again. A library
   /// file's presigned link is fetched on play and again whenever it
   /// expires; a chant book's recording plays from its own link.
-  void _replaceCollectionAudio(ChantAudioTrack track) {
+  ///
+  /// [pick] is how [track] was chosen, for analytics.
+  void _replaceCollectionAudio(
+    ChantAudioTrack track, {
+    required AudioRecordingPick pick,
+  }) {
     final repository = ref.read(libraryRepositoryProvider);
     final previous = _audioController;
     // Stop the old file now, but dispose it after this frame. The play
@@ -868,6 +879,12 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
         textId: widget.textId,
         collectionId: ctx?.collectionId,
         eventId: (ctx?.isFromEvent ?? false) ? ctx?.eventId : null,
+        recording: AudioRecording(
+          id: track.id,
+          title: track.title,
+          count: _chantTracks.length,
+          pick: pick,
+        ),
       ),
     );
     if (previous != null) {
@@ -881,8 +898,12 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
   void _playCurrentCollectionAudio() {
     final track = _currentCollectionTrack;
     if (track == null) return;
+    final pick =
+        _pickedCollectionTrackId == track.id
+            ? AudioRecordingPick.remembered
+            : AudioRecordingPick.byDefault;
     _selectedCollectionTrack = track;
-    _replaceCollectionAudio(track);
+    _replaceCollectionAudio(track, pick: pick);
     setState(() {});
   }
 
@@ -902,7 +923,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     );
     if (!mounted || picked == null) return;
     _selectedCollectionTrack = picked;
-    _replaceCollectionAudio(picked);
+    _pickedCollectionTrackId = picked.id;
+    _replaceCollectionAudio(picked, pick: AudioRecordingPick.picked);
     setState(() {});
   }
 

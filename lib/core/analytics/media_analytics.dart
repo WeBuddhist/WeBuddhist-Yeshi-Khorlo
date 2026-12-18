@@ -21,6 +21,42 @@ enum AudioSurface {
 /// An audio setting on the player bar, carried as `setting`.
 enum AudioSetting { speed, repeat }
 
+/// How the recording that played was chosen, carried as `recording_pick`.
+enum AudioRecordingPick {
+  /// Chosen in Audio versions just now.
+  picked,
+
+  /// An earlier pick, kept: the plan's remembered title, or the chant's
+  /// recording picked before.
+  remembered,
+
+  /// Nobody chose: the first one.
+  byDefault;
+
+  String get key => switch (this) {
+    AudioRecordingPick.byDefault => 'default',
+    _ => name,
+  };
+}
+
+/// The recording that played, for `audio_played`: a plan task with two or
+/// more recordings, or any chant book recording.
+class AudioRecording {
+  const AudioRecording({
+    required this.id,
+    required this.title,
+    required this.count,
+    required this.pick,
+  });
+
+  final String id;
+  final String title;
+
+  /// How many recordings were offered.
+  final int count;
+  final AudioRecordingPick pick;
+}
+
 /// Where a video was opened, carried as `surface`.
 enum VideoSurface {
   planShort,
@@ -63,6 +99,7 @@ class MediaAnalytics {
     String? textId,
     String? collectionId,
     String? eventId,
+    AudioRecording? recording,
   }) {
     if (listened <= Duration.zero) return;
     _analytics.trackInBackground(AnalyticsEvents.audioPlayed, {
@@ -76,6 +113,12 @@ class MediaAnalytics {
       if (textId != null) AnalyticsProperties.textId: textId,
       if (collectionId != null) AnalyticsProperties.collectionId: collectionId,
       if (eventId != null) AnalyticsProperties.eventId: eventId,
+      if (recording != null) ...{
+        AnalyticsProperties.recordingId: recording.id,
+        AnalyticsProperties.recordingTitle: recording.title,
+        AnalyticsProperties.recordingCount: recording.count,
+        AnalyticsProperties.recordingPick: recording.pick.key,
+      },
     });
   }
 

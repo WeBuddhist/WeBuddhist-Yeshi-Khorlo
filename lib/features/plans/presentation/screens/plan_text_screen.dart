@@ -119,6 +119,7 @@ class _PlanTextScreenState extends ConsumerState<PlanTextScreen> {
             planId: ctx.planId,
             dayNumber: ctx.dayNumber,
             eventId: _eventId,
+            recording: choice.recording,
           ),
     );
   }

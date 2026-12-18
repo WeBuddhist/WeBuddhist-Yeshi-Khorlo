@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_pecha/core/analytics/media_analytics.dart';
 import 'package:flutter_pecha/core/storage/preferences_service.dart';
 import 'package:flutter_pecha/core/storage/storage_keys.dart';
 import 'package:flutter_pecha/features/reader/data/models/navigation_context.dart';
@@ -17,6 +18,7 @@ class PlanAudioChoice {
     this.track,
     this.startMs,
     this.endMs,
+    this.recording,
   });
 
   final String url;
@@ -30,6 +32,10 @@ class PlanAudioChoice {
   /// True when the listener can pick another recording.
   bool get offersChoice => track != null;
 
+  /// For `audio_played`: which recording, of how many, chosen how. Null
+  /// when the task offers no choice.
+  final AudioRecording? recording;
+
   /// Null when [item] has no audio at all.
   static PlanAudioChoice? resolve(
     NavigationContext context,
@@ -39,10 +45,16 @@ class PlanAudioChoice {
     final tracks = item.audioTracks;
     if (tracks.length >= 2) {
       final remembered = PlanAudioChoiceStore.titleFor(context.planId);
-      final track =
-          tracks.where((t) => t.id == picked?.id).firstOrNull ??
-          tracks.where((t) => t.title == remembered).firstOrNull ??
-          tracks.first;
+      final pickedTrack = tracks.where((t) => t.id == picked?.id).firstOrNull;
+      final rememberedTrack =
+          tracks.where((t) => t.title == remembered).firstOrNull;
+      final track = pickedTrack ?? rememberedTrack ?? tracks.first;
+      final pick =
+          pickedTrack != null
+              ? AudioRecordingPick.picked
+              : rememberedTrack != null
+              ? AudioRecordingPick.remembered
+              : AudioRecordingPick.byDefault;
       // The subtask's offsets are within its own file, which is the first
       // recording; another recording plays whole.
       final sameFile = track.url == item.audioUrl;
@@ -51,6 +63,12 @@ class PlanAudioChoice {
         track: track,
         startMs: sameFile ? item.startMs : null,
         endMs: sameFile ? item.endMs : null,
+        recording: AudioRecording(
+          id: track.id,
+          title: track.title,
+          count: tracks.length,
+          pick: pick,
+        ),
       );
     }
     final url = context.effectiveAudioUrlFor(item);

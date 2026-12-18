@@ -36,6 +36,52 @@ void main() {
     });
   });
 
+  test('audioPlayed names the recording, how many and how it was chosen', () {
+    analytics.audioPlayed(
+      surface: AudioSurface.plan,
+      listened: const Duration(seconds: 30),
+      speed: 1,
+      repeat: false,
+      completed: false,
+      planId: 'p1',
+      recording: const AudioRecording(
+        id: 'ld',
+        title: 'Ladakhi',
+        count: 2,
+        pick: AudioRecordingPick.picked,
+      ),
+    );
+
+    final properties = service.events.single.properties;
+    expect(properties['recording_id'], 'ld');
+    expect(properties['recording_title'], 'Ladakhi');
+    expect(properties['recording_count'], 2);
+    expect(properties['recording_pick'], 'picked');
+  });
+
+  test('no recording leaves the recording keys out', () {
+    analytics.audioPlayed(
+      surface: AudioSurface.reader,
+      listened: const Duration(seconds: 5),
+      speed: 1,
+      repeat: false,
+      completed: false,
+    );
+
+    expect(
+      service.events.single.properties.keys.where(
+        (k) => k.startsWith('recording_'),
+      ),
+      isEmpty,
+    );
+  });
+
+  test('recording picks use snake_case keys', () {
+    expect(AudioRecordingPick.picked.key, 'picked');
+    expect(AudioRecordingPick.remembered.key, 'remembered');
+    expect(AudioRecordingPick.byDefault.key, 'default');
+  });
+
   test('a player that never played sends nothing', () {
     analytics.audioPlayed(
       surface: AudioSurface.reader,

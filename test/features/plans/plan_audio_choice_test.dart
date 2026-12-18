@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/core/analytics/media_analytics.dart';
 import 'package:flutter_pecha/core/constants/app_assets.dart';
 import 'package:flutter_pecha/core/l10n/generated/app_localizations.dart';
 import 'package:flutter_pecha/core/storage/preferences_service.dart';
@@ -138,6 +139,54 @@ void main() {
       expect(choice.offersChoice, isFalse);
       expect(choice.url, 'https://cdn/day.mp3');
       expect(choice.startMs, 5);
+    });
+
+    test('the recording says how it was chosen, for analytics', () {
+      final item = _item();
+      final first = PlanAudioChoice.resolve(_context(item), item)!.recording!;
+      expect(
+        (first.id, first.count, first.pick),
+        ('bo', 2, AudioRecordingPick.byDefault),
+      );
+
+      final picked =
+          PlanAudioChoice.resolve(
+            _context(item),
+            item,
+            picked: _ladakhi,
+          )!.recording!;
+      expect(
+        (picked.id, picked.title, picked.pick),
+        ('ld', 'ལ་དྭགས་སྐད།', AudioRecordingPick.picked),
+      );
+
+      PlanAudioChoiceStore.remember('plan-1', 'ལ་དྭགས་སྐད།');
+      final kept = PlanAudioChoice.resolve(_context(item), item)!.recording!;
+      expect((kept.id, kept.pick), ('ld', AudioRecordingPick.remembered));
+    });
+
+    test('a remembered title this task lacks is a default pick', () {
+      PlanAudioChoiceStore.remember('plan-1', 'Chinese');
+      final item = _item();
+
+      expect(
+        PlanAudioChoice.resolve(_context(item), item)!.recording!.pick,
+        AudioRecordingPick.byDefault,
+      );
+    });
+
+    test('one recording or the day track carries no recording', () {
+      final one = _item(tracks: const [_tibetan]);
+      expect(PlanAudioChoice.resolve(_context(one), one)!.recording, isNull);
+
+      final none = _item(tracks: const [], audioUrl: null);
+      expect(
+        PlanAudioChoice.resolve(
+          _context(none, dayAudioUrl: 'https://cdn/day.mp3'),
+          none,
+        )!.recording,
+        isNull,
+      );
     });
 
     test('no audio at all is null', () {
