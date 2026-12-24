@@ -81,6 +81,7 @@ jobs:
           STAGING_LIBRARY_API_KEY:       ${{ secrets.STAGING_LIBRARY_API_KEY }}
           STAGING_LIBRARY_CHANTS_TAG_ID: ${{ secrets.STAGING_LIBRARY_CHANTS_TAG_ID }}
           STAGING_POSTHOG_API_KEY:       ${{ secrets.STAGING_POSTHOG_API_KEY }}
+          STAGING_AUTH0_AUDIENCE:        ${{ secrets.STAGING_AUTH0_AUDIENCE }}
           DEV_LIBRARY_API_KEY:           ${{ secrets.DEV_LIBRARY_API_KEY }}
           DEV_LIBRARY_CHANTS_TAG_ID:     ${{ secrets.DEV_LIBRARY_CHANTS_TAG_ID }}
           DEV_POSTHOG_API_KEY:           ${{ secrets.DEV_POSTHOG_API_KEY }}
