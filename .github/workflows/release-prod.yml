@@ -34,7 +34,9 @@ permissions:
 jobs:
   prepare:
     name: 🔖 Prepare
-    if: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v') }}
+    # WeBuddhist's own repo only. A community fork releases its own app with
+    # its own workflow (release-yeshekhorlo.yml here), never org.pecha.app.
+    if: ${{ github.repository == 'WeBuddhist/WeBuddhist-app' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
     runs-on: ubuntu-latest
     outputs:
       mode:          ${{ steps.mode.outputs.mode }}
