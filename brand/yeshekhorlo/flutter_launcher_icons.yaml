@@ -1,0 +1,13 @@
+# Placeholder app icon for a new brand: replace both images in icon/, then run
+#   dart run flutter_launcher_icons -f brand/<app>/flutter_launcher_icons.yaml
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: false
+  macos:
+    generate: false
+  web:
+    generate: false
+  image_path: "brand/yeshekhorlo/icon/app_icon.png"
+  adaptive_icon_foreground: "brand/yeshekhorlo/icon/app_icon_foreground.png"
+  adaptive_icon_background: "#E0E0E0"
+  min_sdk_android: 21
