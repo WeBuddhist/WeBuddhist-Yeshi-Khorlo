@@ -69,6 +69,13 @@
       "program": "lib/main_prod.dart",
       "flutterMode": "release",
       "args": ["--flavor", "prod"]
+    },
+    {
+      "name": "WeBuddhist Yeshe Khorlo (testing server)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main_staging.dart",
+      "args": ["--flavor", "prod", "--dart-define-from-file=brand/yeshekhorlo/brand.json"]
     }
   ]
 }
