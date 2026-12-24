@@ -1,0 +1,74 @@
+name: 🧪 Yeshe Khorlo → Play internal testing
+
+# Every push to main builds the Yeshe Khorlo Android app (brand/yeshekhorlo,
+# com.webuddhist.yeshekhorlo) against the TESTING server and uploads it to the
+# Google Play internal testing track. WeBuddhist's own release
+# (release-prod.yml) doesn't run outside WeBuddhist's repo.
+#
+# Before the first run:
+#   1. In Play Console, upload the first AAB by hand to Internal testing and
+#      roll it out. Google Play doesn't accept an API upload for an app that
+#      has never had a release, and the package name is fixed from then on.
+#   2. Give the Play service account access to this app in Play Console
+#      (Users and permissions), with permission to release to testing tracks.
+#   3. Add the repository secrets build-android.yml reads: ANDROID_KEYSTORE_*,
+#      ANDROID_KEY_*, PLAY_SERVICE_ACCOUNT_JSON, and the STAGING_* keys that
+#      ci/scripts/create_env_files.sh reads.
+#   4. Commit android/app/src/prod/google-services.json with a Firebase Android
+#      client for com.webuddhist.yeshekhorlo (brand/README.md).
+#
+# Build numbers are this workflow's run number plus PLAY_BUILD_NUMBER_OFFSET
+# (a repository variable, default 200). Play rejects a build number that isn't
+# higher than the last one, so set the offset above the first manual upload's.
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:   # run on main: upload the current main again
+
+concurrency:
+  group: yeshekhorlo-play-internal
+  cancel-in-progress: false   # never cancel an upload mid-flight
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    name: 🔖 Prepare
+    if: ${{ github.repository != 'WeBuddhist/WeBuddhist-app' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    outputs:
+      version_name: ${{ steps.version.outputs.version_name }}
+      build_number: ${{ steps.version.outputs.build_number }}
+    steps:
+      - name: 📂 Checkout
+        uses: actions/checkout@v4
+
+      - name: 🔢 Version and build number
+        id: version
+        run: |
+          set -euo pipefail
+          version_name="$(grep -E '^version:' pubspec.yaml | head -n1 | sed -E 's/^version:[[:space:]]*//; s/\+.*$//')"
+          offset="${{ vars.PLAY_BUILD_NUMBER_OFFSET || '200' }}"
+          build_number="$(( ${{ github.run_number }} + offset ))"
+          echo "version_name=$version_name" >> "$GITHUB_OUTPUT"
+          echo "build_number=$build_number" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Yeshe Khorlo $version_name ($build_number), testing server"
+            echo
+            echo "Goes to the Play internal testing track."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  android:
+    needs: prepare
+    uses: ./.github/workflows/build-android.yml
+    with:
+      brand:           yeshekhorlo
+      server:          staging
+      ref:             ${{ github.sha }}
+      version_name:    ${{ needs.prepare.outputs.version_name }}
+      build_number:    ${{ needs.prepare.outputs.build_number }}
+      play_track:      internal
+      upload_to_store: true
+    secrets: inherit
