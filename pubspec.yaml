@@ -243,6 +243,7 @@ flutter:
     - .env.dev
     - .env.staging
     - .env.prod
+    - brand/yeshekhorlo/assets/
 
   fonts:
     # Tibetan fonts. Both are WeBuddhist builds with rewritten vertical
