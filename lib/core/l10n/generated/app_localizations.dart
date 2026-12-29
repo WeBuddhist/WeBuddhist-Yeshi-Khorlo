@@ -7011,6 +7011,54 @@ abstract class AppLocalizations {
   /// **'New event'**
   String get group_event_new_title;
 
+  /// Tab on a space's page that lists its live teachings
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get group_tab_live;
+
+  /// No description provided for @live_teaching_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No live teaching yet'**
+  String get live_teaching_empty_title;
+
+  /// Under live_teaching_empty_title, for a space admin
+  ///
+  /// In en, this message translates to:
+  /// **'Create your first live teaching. Members will be notified.'**
+  String get live_teaching_empty_admin;
+
+  /// Under live_teaching_empty_title, for a member
+  ///
+  /// In en, this message translates to:
+  /// **'You will see it here when a teacher starts one.'**
+  String get live_teaching_empty_member;
+
+  /// No description provided for @live_teaching_create_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Create live teaching'**
+  String get live_teaching_create_button;
+
+  /// Label of the round + button that creates a live teaching
+  ///
+  /// In en, this message translates to:
+  /// **'New live teaching'**
+  String get live_teaching_new;
+
+  /// Under a live teaching's title while it is on air
+  ///
+  /// In en, this message translates to:
+  /// **'Happening now'**
+  String get live_teaching_happening_now;
+
+  /// Tag on a live teaching that students can read translated live
+  ///
+  /// In en, this message translates to:
+  /// **'Live translation'**
+  String get live_teaching_translation_chip;
+
   /// No description provided for @group_event_step_of.
   ///
   /// In en, this message translates to:

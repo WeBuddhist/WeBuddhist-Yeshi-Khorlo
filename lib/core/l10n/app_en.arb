@@ -2313,6 +2313,32 @@
   "group_events_empty_message": "Create your first gathering — members will be notified.",
   "group_event_create_button": "Create event",
   "group_event_new_title": "New event",
+  "group_tab_live": "Live",
+  "@group_tab_live": {
+    "description": "Tab on a space's page that lists its live teachings"
+  },
+  "live_teaching_empty_title": "No live teaching yet",
+  "live_teaching_empty_admin": "Create your first live teaching. Members will be notified.",
+  "@live_teaching_empty_admin": {
+    "description": "Under live_teaching_empty_title, for a space admin"
+  },
+  "live_teaching_empty_member": "You will see it here when a teacher starts one.",
+  "@live_teaching_empty_member": {
+    "description": "Under live_teaching_empty_title, for a member"
+  },
+  "live_teaching_create_button": "Create live teaching",
+  "live_teaching_new": "New live teaching",
+  "@live_teaching_new": {
+    "description": "Label of the round + button that creates a live teaching"
+  },
+  "live_teaching_happening_now": "Happening now",
+  "@live_teaching_happening_now": {
+    "description": "Under a live teaching's title while it is on air"
+  },
+  "live_teaching_translation_chip": "Live translation",
+  "@live_teaching_translation_chip": {
+    "description": "Tag on a live teaching that students can read translated live"
+  },
   "group_event_step_of": "Step {current} of {total}",
   "@group_event_step_of": {
     "placeholders": {

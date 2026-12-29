@@ -44,6 +44,7 @@ import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_
 import 'package:flutter_pecha/env.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_profile_events_tab.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_profile_learn_tab.dart';
+import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_profile_live_tab.dart';
 import 'package:flutter_pecha/features/learn/presentation/providers/space_reels_providers.dart';
 import 'package:flutter_pecha/features/learn/presentation/screens/learn_screen.dart';
 import 'package:flutter_pecha/features/learn/presentation/widgets/space_reel_feed.dart';
@@ -105,7 +106,7 @@ class GroupProfileBody extends ConsumerStatefulWidget {
   ConsumerState<GroupProfileBody> createState() => _GroupProfileBodyState();
 }
 
-enum _GroupProfileTab { posts, learn, events, practices, members }
+enum _GroupProfileTab { posts, learn, events, practices, members, live }
 
 /// Matches the back-button row height in [GroupProfileScreen].
 const _groupProfileAppBarHeight = 56.0;
@@ -672,7 +673,16 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
       if (hasPractices || canManagePractices)
         _GroupProfileTab.practices,
       _GroupProfileTab.members,
+      if (Brand.featureLive) _GroupProfileTab.live,
     ];
+    // Only admins may create live teachings.
+    final isAdmin =
+        Brand.featureLive &&
+        (ref
+                .watch(groupMyPermissionProvider(profile.id))
+                .valueOrNull
+                ?.isGroupAdmin ??
+            false);
     if (!isTabDataLoading) _syncTabController(tabs);
     final controller = _tabController;
     if (controller != null) _maybeStartCollapsed();
@@ -742,6 +752,7 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
                         isDark,
                         lineHeight,
                         canPost: canPost,
+                        isAdmin: isAdmin,
                       ),
                   ],
                 ),
@@ -967,6 +978,7 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
     bool isDark,
     double? lineHeight, {
     required bool canPost,
+    required bool isAdmin,
   }) {
     final pageStorageKey = '${profile.id}-${tab.name}';
 
@@ -1014,6 +1026,17 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
         isDark: isDark,
         lineHeight: lineHeight,
         pageStorageKey: pageStorageKey,
+      ),
+      _GroupProfileTab.live => GroupProfileLiveTab(
+        spaceId: profile.id,
+        isDark: isDark,
+        lineHeight: lineHeight,
+        pageStorageKey: pageStorageKey,
+        isAdmin: isAdmin,
+        // The create page and the teaching page come in later branches
+        // (feat/live-create, feat/live-student).
+        onCreate: () {},
+        onOpen: (_) {},
       ),
     };
   }
@@ -1500,6 +1523,7 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
         profile.groupType.isPage
             ? context.l10n.group_tab_followers
             : context.l10n.group_tab_members,
+      _GroupProfileTab.live => context.l10n.group_tab_live,
     };
   }
 

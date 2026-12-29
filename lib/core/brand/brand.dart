@@ -229,6 +229,13 @@ abstract final class Brand {
     defaultValue: true,
   );
 
+  /// Live teaching on a space's page: its Live tab. Built in a community app,
+  /// so it's off unless a brand turns it on.
+  static const bool featureLive = bool.fromEnvironment(
+    'BRAND_FEATURE_LIVE',
+    defaultValue: false,
+  );
+
   static bool isEnabled(BrandFeature feature) => switch (feature) {
     BrandFeature.connect => featureConnect,
     BrandFeature.spaces => featureSpaces,
@@ -242,6 +249,7 @@ abstract final class Brand {
     BrandFeature.timer => featureTimer,
     BrandFeature.poems => featurePoems,
     BrandFeature.learn => featureLearn,
+    BrandFeature.live => featureLive,
   };
 
   /// Every setting by its key, as compiled into this build. Tests compare it
@@ -288,6 +296,7 @@ abstract final class Brand {
     'BRAND_FEATURE_TIMER': featureTimer,
     'BRAND_FEATURE_POEMS': featurePoems,
     'BRAND_FEATURE_LEARN': featureLearn,
+    'BRAND_FEATURE_LIVE': featureLive,
   };
 }
 
@@ -307,4 +316,5 @@ enum BrandFeature {
   timer,
   poems,
   learn,
+  live,
 }

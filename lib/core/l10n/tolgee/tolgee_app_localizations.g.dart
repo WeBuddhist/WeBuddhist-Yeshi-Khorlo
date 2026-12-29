@@ -7970,6 +7970,62 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String get group_tab_live => TolgeeBridge.get(
+    localeName,
+    'group_tab_live',
+    () => _fallback.group_tab_live,
+  );
+
+  @override
+  String get live_teaching_empty_title => TolgeeBridge.get(
+    localeName,
+    'live_teaching_empty_title',
+    () => _fallback.live_teaching_empty_title,
+  );
+
+  @override
+  String get live_teaching_empty_admin => TolgeeBridge.get(
+    localeName,
+    'live_teaching_empty_admin',
+    () => _fallback.live_teaching_empty_admin,
+  );
+
+  @override
+  String get live_teaching_empty_member => TolgeeBridge.get(
+    localeName,
+    'live_teaching_empty_member',
+    () => _fallback.live_teaching_empty_member,
+  );
+
+  @override
+  String get live_teaching_create_button => TolgeeBridge.get(
+    localeName,
+    'live_teaching_create_button',
+    () => _fallback.live_teaching_create_button,
+  );
+
+  @override
+  String get live_teaching_new => TolgeeBridge.get(
+    localeName,
+    'live_teaching_new',
+    () => _fallback.live_teaching_new,
+  );
+
+  @override
+  String get live_teaching_happening_now => TolgeeBridge.get(
+    localeName,
+    'live_teaching_happening_now',
+    () => _fallback.live_teaching_happening_now,
+  );
+
+  @override
+  String get live_teaching_translation_chip => TolgeeBridge.get(
+    localeName,
+    'live_teaching_translation_chip',
+    () => _fallback.live_teaching_translation_chip,
+  );
+
+  @override
   String group_event_step_of(int current, int total) => TolgeeBridge.format(
     localeName,
     'group_event_step_of',

@@ -4106,6 +4106,32 @@ class AppLocalizationsMy extends AppLocalizations {
   String get group_event_new_title => 'ပွဲအသစ်';
 
   @override
+  String get group_tab_live => 'Live';
+
+  @override
+  String get live_teaching_empty_title => 'No live teaching yet';
+
+  @override
+  String get live_teaching_empty_admin =>
+      'Create your first live teaching. Members will be notified.';
+
+  @override
+  String get live_teaching_empty_member =>
+      'You will see it here when a teacher starts one.';
+
+  @override
+  String get live_teaching_create_button => 'Create live teaching';
+
+  @override
+  String get live_teaching_new => 'New live teaching';
+
+  @override
+  String get live_teaching_happening_now => 'Happening now';
+
+  @override
+  String get live_teaching_translation_chip => 'Live translation';
+
+  @override
   String group_event_step_of(int current, int total) {
     return 'အဆင့် $current / $total';
   }
