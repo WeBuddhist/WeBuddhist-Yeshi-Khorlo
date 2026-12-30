@@ -44,6 +44,10 @@ import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_
 import 'package:flutter_pecha/env.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_profile_events_tab.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_profile_learn_tab.dart';
+import 'package:flutter_pecha/features/live_teaching/domain/entities/live_teaching.dart';
+import 'package:flutter_pecha/features/live_teaching/presentation/providers/live_teaching_providers.dart';
+import 'package:flutter_pecha/features/live_teaching/presentation/screens/live_teaching_create_screen.dart';
+import 'package:flutter_pecha/features/live_teaching/presentation/screens/live_teaching_screen.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_profile_live_tab.dart';
 import 'package:flutter_pecha/features/learn/presentation/providers/space_reels_providers.dart';
 import 'package:flutter_pecha/features/learn/presentation/screens/learn_screen.dart';
@@ -1033,12 +1037,35 @@ class _GroupProfileBodyState extends ConsumerState<GroupProfileBody>
         lineHeight: lineHeight,
         pageStorageKey: pageStorageKey,
         isAdmin: isAdmin,
-        // The create page and the teaching page come in later branches
-        // (feat/live-create, feat/live-student).
-        onCreate: () {},
-        onOpen: (_) {},
+        onCreate: () => _onCreateLive(profile, isAdmin: isAdmin),
+        onOpen: (teaching) => _openLive(profile, teaching, isAdmin: isAdmin),
       ),
     };
+  }
+
+  /// The admin's New live teaching page; a created teaching joins the Live
+  /// tab and opens.
+  Future<void> _onCreateLive(
+    GroupProfile profile, {
+    required bool isAdmin,
+  }) async {
+    final teaching = await LiveTeachingCreateScreen.show(context, profile.id);
+    if (teaching == null || !mounted) return;
+    ref.read(spaceLiveTeachingsProvider(profile.id).notifier).add(teaching);
+    await _openLive(profile, teaching, isAdmin: isAdmin);
+  }
+
+  Future<void> _openLive(
+    GroupProfile profile,
+    LiveTeaching teaching, {
+    required bool isAdmin,
+  }) {
+    return LiveTeachingScreen.show(
+      context,
+      teaching: teaching,
+      spaceName: profile.title,
+      isAdmin: isAdmin,
+    );
   }
 
   /// The space's reels full screen, from the tapped one, with the Learn

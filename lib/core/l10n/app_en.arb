@@ -2339,6 +2339,112 @@
   "@live_teaching_translation_chip": {
     "description": "Tag on a live teaching that students can read translated live"
   },
+  "live_teaching_name_hint": "Name of the teaching",
+  "@live_teaching_name_hint": {
+    "description": "Hint in the name field of a new live teaching"
+  },
+  "live_teaching_when": "When",
+  "@live_teaching_when": {
+    "description": "Heading over a new live teaching's day and time"
+  },
+  "live_teaching_repeats": "Repeats",
+  "@live_teaching_repeats": {
+    "description": "Row label: how often a live teaching repeats"
+  },
+  "live_teaching_repeat_none": "Does not repeat",
+  "@live_teaching_repeat_none": {
+    "description": "A live teaching that happens once"
+  },
+  "live_teaching_repeat_weekly": "Weekly on {day}",
+  "@live_teaching_repeat_weekly": {
+    "description": "A live teaching that repeats every week; day is a weekday name",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "live_teaching_every": "Every {day}",
+  "@live_teaching_every": {
+    "description": "When a weekly live teaching happens; day is a weekday name",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "live_teaching_start_time": "Start time",
+  "@live_teaching_start_time": {
+    "description": "Row label: when a live teaching starts"
+  },
+  "live_teaching_pick_time": "Choose a time",
+  "@live_teaching_pick_time": {
+    "description": "Shown in place of a start time not chosen yet"
+  },
+  "live_teaching_video_from": "Video from",
+  "@live_teaching_video_from": {
+    "description": "Heading over the choice of where a live teaching's video comes from"
+  },
+  "live_teaching_phone_camera": "Phone camera",
+  "@live_teaching_phone_camera": {
+    "description": "Video from the teacher's phone camera"
+  },
+  "live_teaching_youtube_live": "YouTube live",
+  "@live_teaching_youtube_live": {
+    "description": "Video from a YouTube live stream"
+  },
+  "live_teaching_youtube_hint": "Paste your YouTube live link",
+  "@live_teaching_youtube_hint": {
+    "description": "Hint in the field for a YouTube live link"
+  },
+  "live_teaching_add_translation": "Add live translation",
+  "@live_teaching_add_translation": {
+    "description": "Switch that turns on live translation for a teaching"
+  },
+  "live_teaching_add_translation_hint": "Students choose their own language",
+  "@live_teaching_add_translation_hint": {
+    "description": "Under the live translation switch"
+  },
+  "live_teaching_i_will_speak": "I will speak",
+  "@live_teaching_i_will_speak": {
+    "description": "Label over the language the teacher will speak"
+  },
+  "live_teaching_tibetan_note": "Tibetan is not translated. Students see a note when you speak it.",
+  "@live_teaching_tibetan_note": {
+    "description": "Note under the teacher's language choice"
+  },
+  "live_teaching_create": "Create",
+  "@live_teaching_create": {
+    "description": "Button that creates the live teaching"
+  },
+  "live_teaching_live_video": "Live video",
+  "@live_teaching_live_video": {
+    "description": "Row label: where the teaching's video comes from"
+  },
+  "live_teaching_on": "On",
+  "@live_teaching_on": {
+    "description": "Live translation is on"
+  },
+  "live_teaching_off": "Off",
+  "@live_teaching_off": {
+    "description": "Live translation is off"
+  },
+  "live_teaching_online": "Online",
+  "@live_teaching_online": {
+    "description": "Tag on a live teaching: it happens online"
+  },
+  "live_teaching_admin_only": "Only admins see this button.",
+  "@live_teaching_admin_only": {
+    "description": "Above the Start teaching button"
+  },
+  "live_teaching_start": "Start teaching",
+  "@live_teaching_start": {
+    "description": "Button an admin taps to begin a live teaching"
+  },
+  "live_teaching_start_soon": "Going live comes in the next update.",
+  "@live_teaching_start_soon": {
+    "description": "Message when Start teaching is tapped before going live is built"
+  },
   "group_event_step_of": "Step {current} of {total}",
   "@group_event_step_of": {
     "placeholders": {

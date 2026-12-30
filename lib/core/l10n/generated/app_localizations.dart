@@ -7059,6 +7059,150 @@ abstract class AppLocalizations {
   /// **'Live translation'**
   String get live_teaching_translation_chip;
 
+  /// Hint in the name field of a new live teaching
+  ///
+  /// In en, this message translates to:
+  /// **'Name of the teaching'**
+  String get live_teaching_name_hint;
+
+  /// Heading over a new live teaching's day and time
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get live_teaching_when;
+
+  /// Row label: how often a live teaching repeats
+  ///
+  /// In en, this message translates to:
+  /// **'Repeats'**
+  String get live_teaching_repeats;
+
+  /// A live teaching that happens once
+  ///
+  /// In en, this message translates to:
+  /// **'Does not repeat'**
+  String get live_teaching_repeat_none;
+
+  /// A live teaching that repeats every week; day is a weekday name
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly on {day}'**
+  String live_teaching_repeat_weekly(String day);
+
+  /// When a weekly live teaching happens; day is a weekday name
+  ///
+  /// In en, this message translates to:
+  /// **'Every {day}'**
+  String live_teaching_every(String day);
+
+  /// Row label: when a live teaching starts
+  ///
+  /// In en, this message translates to:
+  /// **'Start time'**
+  String get live_teaching_start_time;
+
+  /// Shown in place of a start time not chosen yet
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a time'**
+  String get live_teaching_pick_time;
+
+  /// Heading over the choice of where a live teaching's video comes from
+  ///
+  /// In en, this message translates to:
+  /// **'Video from'**
+  String get live_teaching_video_from;
+
+  /// Video from the teacher's phone camera
+  ///
+  /// In en, this message translates to:
+  /// **'Phone camera'**
+  String get live_teaching_phone_camera;
+
+  /// Video from a YouTube live stream
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube live'**
+  String get live_teaching_youtube_live;
+
+  /// Hint in the field for a YouTube live link
+  ///
+  /// In en, this message translates to:
+  /// **'Paste your YouTube live link'**
+  String get live_teaching_youtube_hint;
+
+  /// Switch that turns on live translation for a teaching
+  ///
+  /// In en, this message translates to:
+  /// **'Add live translation'**
+  String get live_teaching_add_translation;
+
+  /// Under the live translation switch
+  ///
+  /// In en, this message translates to:
+  /// **'Students choose their own language'**
+  String get live_teaching_add_translation_hint;
+
+  /// Label over the language the teacher will speak
+  ///
+  /// In en, this message translates to:
+  /// **'I will speak'**
+  String get live_teaching_i_will_speak;
+
+  /// Note under the teacher's language choice
+  ///
+  /// In en, this message translates to:
+  /// **'Tibetan is not translated. Students see a note when you speak it.'**
+  String get live_teaching_tibetan_note;
+
+  /// Button that creates the live teaching
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get live_teaching_create;
+
+  /// Row label: where the teaching's video comes from
+  ///
+  /// In en, this message translates to:
+  /// **'Live video'**
+  String get live_teaching_live_video;
+
+  /// Live translation is on
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get live_teaching_on;
+
+  /// Live translation is off
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get live_teaching_off;
+
+  /// Tag on a live teaching: it happens online
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get live_teaching_online;
+
+  /// Above the Start teaching button
+  ///
+  /// In en, this message translates to:
+  /// **'Only admins see this button.'**
+  String get live_teaching_admin_only;
+
+  /// Button an admin taps to begin a live teaching
+  ///
+  /// In en, this message translates to:
+  /// **'Start teaching'**
+  String get live_teaching_start;
+
+  /// Message when Start teaching is tapped before going live is built
+  ///
+  /// In en, this message translates to:
+  /// **'Going live comes in the next update.'**
+  String get live_teaching_start_soon;
+
   /// No description provided for @group_event_step_of.
   ///
   /// In en, this message translates to:

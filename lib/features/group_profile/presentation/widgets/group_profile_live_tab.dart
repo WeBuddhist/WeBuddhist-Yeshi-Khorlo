@@ -6,6 +6,7 @@ import 'package:flutter_pecha/core/widgets/live_indicators.dart';
 import 'package:flutter_pecha/features/group_profile/presentation/widgets/group_profile_nested_tab_scroll_view.dart';
 import 'package:flutter_pecha/features/live_teaching/domain/entities/live_teaching.dart';
 import 'package:flutter_pecha/features/live_teaching/presentation/providers/live_teaching_providers.dart';
+import 'package:flutter_pecha/features/live_teaching/presentation/widgets/live_teaching_labels.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// A space's Live tab: its live teachings, or a note that there are none.
@@ -110,6 +111,9 @@ class LiveTeachingTile extends StatelessWidget {
     final translationColor = isDark
         ? const Color(0xFFF2A7A8)
         : const Color(0xFF872527);
+    final when = teaching.isLive
+        ? l10n.live_teaching_happening_now
+        : liveScheduleLabel(context, teaching);
 
     return Material(
       type: MaterialType.transparency,
@@ -152,10 +156,10 @@ class LiveTeachingTile extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    if (teaching.isLive) ...[
+                    if (when != null) ...[
                       const SizedBox(height: 4),
                       Text(
-                        l10n.live_teaching_happening_now,
+                        when,
                         style: TextStyle(
                           fontSize: 14,
                           color: secondaryColor,

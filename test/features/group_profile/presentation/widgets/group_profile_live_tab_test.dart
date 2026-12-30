@@ -15,6 +15,15 @@ const _teaching = LiveTeaching(
   hasTranslation: true,
 );
 
+class _Seeded extends SpaceLiveTeachings {
+  _Seeded(this.teachings);
+
+  final List<LiveTeaching> teachings;
+
+  @override
+  List<LiveTeaching> build(String spaceId) => teachings;
+}
+
 Future<void> _pump(
   WidgetTester tester, {
   List<LiveTeaching> teachings = const [],
@@ -25,7 +34,7 @@ Future<void> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        spaceLiveTeachingsProvider.overrideWith((ref, spaceId) => teachings),
+        spaceLiveTeachingsProvider.overrideWith(() => _Seeded(teachings)),
       ],
       child: MaterialApp(
         locale: const Locale('en'),
@@ -130,10 +139,37 @@ void main() {
     });
   });
 
-  test('a new space has no live teaching', () {
+  testWidgets('a created teaching that is not live yet shows when it is', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      teachings: const [
+        LiveTeaching(
+          id: 't2',
+          spaceId: 's1',
+          title: 'Bodhichitta',
+          weeklyOn: DateTime.wednesday,
+          startMinutes: 19 * 60,
+        ),
+      ],
+      isAdmin: true,
+    );
+
+    expect(find.text('Every Wednesday · 7:00 PM'), findsOneWidget);
+    expect(find.text('Happening now'), findsNothing);
+    expect(find.byType(LiveBadge), findsNothing);
+  });
+
+  test('a new space has no live teaching, and a created one joins it', () {
     final container = ProviderContainer();
     addTearDown(container.dispose);
 
     expect(container.read(spaceLiveTeachingsProvider('s1')), isEmpty);
+    container
+        .read(spaceLiveTeachingsProvider('s1').notifier)
+        .add(const LiveTeaching(id: 'a', spaceId: 's1', title: 'A'));
+    expect(container.read(spaceLiveTeachingsProvider('s1')).single.id, 'a');
+    expect(container.read(spaceLiveTeachingsProvider('s2')), isEmpty);
   });
 }

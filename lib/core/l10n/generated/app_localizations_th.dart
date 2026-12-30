@@ -4052,6 +4052,84 @@ class AppLocalizationsTh extends AppLocalizations {
   String get live_teaching_translation_chip => 'Live translation';
 
   @override
+  String get live_teaching_name_hint => 'Name of the teaching';
+
+  @override
+  String get live_teaching_when => 'When';
+
+  @override
+  String get live_teaching_repeats => 'Repeats';
+
+  @override
+  String get live_teaching_repeat_none => 'Does not repeat';
+
+  @override
+  String live_teaching_repeat_weekly(String day) {
+    return 'Weekly on $day';
+  }
+
+  @override
+  String live_teaching_every(String day) {
+    return 'Every $day';
+  }
+
+  @override
+  String get live_teaching_start_time => 'Start time';
+
+  @override
+  String get live_teaching_pick_time => 'Choose a time';
+
+  @override
+  String get live_teaching_video_from => 'Video from';
+
+  @override
+  String get live_teaching_phone_camera => 'Phone camera';
+
+  @override
+  String get live_teaching_youtube_live => 'YouTube live';
+
+  @override
+  String get live_teaching_youtube_hint => 'Paste your YouTube live link';
+
+  @override
+  String get live_teaching_add_translation => 'Add live translation';
+
+  @override
+  String get live_teaching_add_translation_hint =>
+      'Students choose their own language';
+
+  @override
+  String get live_teaching_i_will_speak => 'I will speak';
+
+  @override
+  String get live_teaching_tibetan_note =>
+      'Tibetan is not translated. Students see a note when you speak it.';
+
+  @override
+  String get live_teaching_create => 'Create';
+
+  @override
+  String get live_teaching_live_video => 'Live video';
+
+  @override
+  String get live_teaching_on => 'On';
+
+  @override
+  String get live_teaching_off => 'Off';
+
+  @override
+  String get live_teaching_online => 'Online';
+
+  @override
+  String get live_teaching_admin_only => 'Only admins see this button.';
+
+  @override
+  String get live_teaching_start => 'Start teaching';
+
+  @override
+  String get live_teaching_start_soon => 'Going live comes in the next update.';
+
+  @override
   String group_event_step_of(int current, int total) {
     return 'ขั้นตอนที่ $current จาก $total';
   }

@@ -8026,6 +8026,176 @@ class TolgeeAppLocalizations extends AppLocalizations {
   );
 
   @override
+  String get live_teaching_name_hint => TolgeeBridge.get(
+    localeName,
+    'live_teaching_name_hint',
+    () => _fallback.live_teaching_name_hint,
+  );
+
+  @override
+  String get live_teaching_when => TolgeeBridge.get(
+    localeName,
+    'live_teaching_when',
+    () => _fallback.live_teaching_when,
+  );
+
+  @override
+  String get live_teaching_repeats => TolgeeBridge.get(
+    localeName,
+    'live_teaching_repeats',
+    () => _fallback.live_teaching_repeats,
+  );
+
+  @override
+  String get live_teaching_repeat_none => TolgeeBridge.get(
+    localeName,
+    'live_teaching_repeat_none',
+    () => _fallback.live_teaching_repeat_none,
+  );
+
+  @override
+  String live_teaching_repeat_weekly(String day) => TolgeeBridge.format(
+    localeName,
+    'live_teaching_repeat_weekly',
+    <String, Object>{'day': day},
+    () => _fallback.live_teaching_repeat_weekly(day),
+  );
+
+  @override
+  String live_teaching_every(String day) => TolgeeBridge.format(
+    localeName,
+    'live_teaching_every',
+    <String, Object>{'day': day},
+    () => _fallback.live_teaching_every(day),
+  );
+
+  @override
+  String get live_teaching_start_time => TolgeeBridge.get(
+    localeName,
+    'live_teaching_start_time',
+    () => _fallback.live_teaching_start_time,
+  );
+
+  @override
+  String get live_teaching_pick_time => TolgeeBridge.get(
+    localeName,
+    'live_teaching_pick_time',
+    () => _fallback.live_teaching_pick_time,
+  );
+
+  @override
+  String get live_teaching_video_from => TolgeeBridge.get(
+    localeName,
+    'live_teaching_video_from',
+    () => _fallback.live_teaching_video_from,
+  );
+
+  @override
+  String get live_teaching_phone_camera => TolgeeBridge.get(
+    localeName,
+    'live_teaching_phone_camera',
+    () => _fallback.live_teaching_phone_camera,
+  );
+
+  @override
+  String get live_teaching_youtube_live => TolgeeBridge.get(
+    localeName,
+    'live_teaching_youtube_live',
+    () => _fallback.live_teaching_youtube_live,
+  );
+
+  @override
+  String get live_teaching_youtube_hint => TolgeeBridge.get(
+    localeName,
+    'live_teaching_youtube_hint',
+    () => _fallback.live_teaching_youtube_hint,
+  );
+
+  @override
+  String get live_teaching_add_translation => TolgeeBridge.get(
+    localeName,
+    'live_teaching_add_translation',
+    () => _fallback.live_teaching_add_translation,
+  );
+
+  @override
+  String get live_teaching_add_translation_hint => TolgeeBridge.get(
+    localeName,
+    'live_teaching_add_translation_hint',
+    () => _fallback.live_teaching_add_translation_hint,
+  );
+
+  @override
+  String get live_teaching_i_will_speak => TolgeeBridge.get(
+    localeName,
+    'live_teaching_i_will_speak',
+    () => _fallback.live_teaching_i_will_speak,
+  );
+
+  @override
+  String get live_teaching_tibetan_note => TolgeeBridge.get(
+    localeName,
+    'live_teaching_tibetan_note',
+    () => _fallback.live_teaching_tibetan_note,
+  );
+
+  @override
+  String get live_teaching_create => TolgeeBridge.get(
+    localeName,
+    'live_teaching_create',
+    () => _fallback.live_teaching_create,
+  );
+
+  @override
+  String get live_teaching_live_video => TolgeeBridge.get(
+    localeName,
+    'live_teaching_live_video',
+    () => _fallback.live_teaching_live_video,
+  );
+
+  @override
+  String get live_teaching_on => TolgeeBridge.get(
+    localeName,
+    'live_teaching_on',
+    () => _fallback.live_teaching_on,
+  );
+
+  @override
+  String get live_teaching_off => TolgeeBridge.get(
+    localeName,
+    'live_teaching_off',
+    () => _fallback.live_teaching_off,
+  );
+
+  @override
+  String get live_teaching_online => TolgeeBridge.get(
+    localeName,
+    'live_teaching_online',
+    () => _fallback.live_teaching_online,
+  );
+
+  @override
+  String get live_teaching_admin_only => TolgeeBridge.get(
+    localeName,
+    'live_teaching_admin_only',
+    () => _fallback.live_teaching_admin_only,
+  );
+
+  @override
+  String get live_teaching_start => TolgeeBridge.get(
+    localeName,
+    'live_teaching_start',
+    () => _fallback.live_teaching_start,
+  );
+
+  @override
+  String get live_teaching_start_soon => TolgeeBridge.get(
+    localeName,
+    'live_teaching_start_soon',
+    () => _fallback.live_teaching_start_soon,
+  );
+
+  @override
   String group_event_step_of(int current, int total) => TolgeeBridge.format(
     localeName,
     'group_event_step_of',
